@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>质心与人船模型 · 高中物理交互演示</title>
+<meta name="claude:search" content="Interactive high-school physics demo about the centre of mass and the man-and-boat (人船) model. Switch between ground and centre-of-mass reference frames, try equivalent models, find centres of mass of shapes and rods, see forces act at the centre of mass, and answer 10 graded practice questions. Animated canvas diagrams on a light paper-style page.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">高中物理 · 动量与质心</p>
+    <h1>质心与人船模型 交互演示</h1>
+    <p class="sub">人船模型（地面参考系 / 质心参考系）、等效模型、质心的确定方法、质心与力的作用点、质心运动定理、杠杆规则，配 10 道分层练习（简单 4 · 中档 4 · 难 2）。</p>
+  </div>
+  <nav class="tabs"><div class="wrap">
+    <a href="#boat">人船模型</a><a href="#equiv">等效模型</a><a href="#find">质心的确定</a><a href="#force">质心与力</a><a href="#motion">质心运动</a><a href="#lever">杠杆规则</a><a href="#quiz">练习题</a>
+  </div></nav>
+</header>
+<main>
+<section id="boat" class="wrap sec">
+  <h2>一、人船模型</h2>
+  <p class="lead">静止在平静水面上的船，船上的人走动（不计水的阻力）。水平方向系统不受外力，<b>总动量守恒、质心不动</b>。船头、船尾各站一个人时，可模拟“两个质量不同的人互换位置”。可在<b>地面参考系</b>和<b>质心参考系</b>间切换，并加上初速度 v₀ 看看两种参考系下的区别。</p>
+  <div id="boatHost"></div>
+</section>
+<section id="equiv" class="wrap sec">
+  <h2>二、可等效为人船模型的其他模型</h2>
+  <p class="lead">只要满足“某一方向上<b>合外力为零</b>（或外力远小于内力）、<b>初速度为零</b>”，系统质心在该方向就不动，位移与质量成反比 —— 都能套用人船模型。</p>
+  <div id="equivHost"></div>
+</section>
+<section id="find" class="wrap sec">
+  <h2>三、质心的确定方法</h2>
+  <p class="lead">质量分布的“平均位置”。质点系用加权平均（或合并法）；规则均匀物体用对称、分割、割补；不规则薄板可以用悬挂法；密度不均匀则要考虑质量分布。</p>
+  <div id="findHost"></div>
+</section>
+<section id="force" class="wrap sec">
+  <h2>四、质心是力的作用点</h2>
+  <p class="lead">重力可以等效为作用在质心的一个力；任何外力的合效果对<b>质心运动</b>而言，都相当于作用在质心上。</p>
+  <div id="forceHost"></div>
+</section>
+<section id="motion" class="wrap sec">
+  <h2>五、质心的运动状态</h2>
+  <p class="lead">系统不受外力时，质心的运动状态保持不变：静止的保持静止，运动的做匀速直线运动 —— 无论内部是弹簧振动还是爆炸。</p>
+  <div id="motionHost"></div>
+</section>
+<section id="lever" class="wrap sec">
+  <h2>六、质心的“杠杆规则”（力臂规则）</h2>
+  <div id="leverHost"></div>
+</section>
+<section id="quiz" class="wrap sec">
+  <h2>七、练习题</h2>
+  <p class="lead">简单题考查概念理解；中档、难题可以先用动量守恒（定理）列式，再对比<b>站在质心角度</b>看问题的简洁解法。</p>
+  <div id="quizHost"></div>
+</section>
+</main>
+<footer class="wrap foot"><p>说明：动画中的运动快慢只为示意；位移结论与运动快慢无关。所有量取国际单位，g 取 10 m/s²。</p></footer>
+<script src="js/common.js"></script>
+<script src="js/boat.js"></script>
+<script src="js/equiv.js"></script>
+<script src="js/comfind.js"></script>
+<script src="js/force.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/lever.js"></script>
+<script src="js/quiz.js"></script>
+</body>
+</html>

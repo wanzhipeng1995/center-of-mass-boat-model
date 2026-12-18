@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>质心与人船模型 · 高中物理交互演示</title>
+<meta name="claude:search" content="Interactive high-school physics demo about the centre of mass and the man-and-boat (人船) model. Switch between ground and centre-of-mass reference frames, try equivalent models, find centres of mass of shapes and rods, see forces act at the centre of mass, and answer 10 graded practice questions. Animated canvas diagrams on a light paper-style page.">
+<style>
+:root {
+  --bg: #f6f4ef; --paper: #fff; --ink: #1f2430; --ink2: #4b5263; --muted: #7a8090; --line: #e2ded4;
+  --accent: #b5452f; --blue: #2d5fa8; --ok: #2f8a4c; --bad: #c0392b; --radius: 12px;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.7; font-size: 15px; }
+.wrap { max-width: 1260px; margin: 0 auto; padding: 0 20px; }
+h2 { font-size: 24px; margin: 0 0 10px; padding-left: 12px; border-left: 4px solid var(--accent); }
+h3 { font-size: 17px; margin: 2px 0 10px; }
+h4 { font-size: 15px; margin: 10px 0 6px; color: var(--blue); }
+h5 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
+.muted { color: var(--muted); }
+.lead { color: var(--ink2); max-width: 980px; margin: 0 0 14px; }
+
+.hero { background: linear-gradient(135deg, #1f3550 0%, #3c2f4a 100%); color: #fff; }
+.hero .wrap { padding-top: 32px; padding-bottom: 20px; }
+.hero h1 { font-size: 32px; margin: 4px 0 8px; letter-spacing: 1px; }
+.hero .kicker { margin: 0; opacity: .75; font-size: 13px; letter-spacing: 2px; }
+.hero .sub { margin: 0; max-width: 880px; opacity: .9; }
+.tabs { position: sticky; top: 0; z-index: 20; background: rgba(30, 36, 54, .97); }
+.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 0; padding-bottom: 0; }
+.tabs a { color: #dfe4ee; text-decoration: none; padding: 12px 14px; white-space: nowrap; font-size: 14px; border-bottom: 3px solid transparent; }
+.tabs a:hover { color: #fff; border-bottom-color: #f0a35e; }
+
+.sec { padding-top: 32px; padding-bottom: 8px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+.card.fig { padding: 10px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.grid2.wide-left { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.cv { width: 100%; height: auto; display: block; border-radius: 10px; background: #fff; border: 1px solid var(--line); touch-action: none; }
+
+.sl { display: grid; grid-template-columns: 112px 1fr 76px; align-items: center; gap: 8px; font-size: 14px; margin: 5px 0; }
+.sl input[type=range] { width: 100%; }
+.sl select { grid-column: 2 / 4; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.sl .v { text-align: right; color: var(--blue); font-variant-numeric: tabular-nums; }
+.chk { display: inline-block; margin: 4px 14px 4px 0; font-size: 14px; cursor: pointer; }
+.cap { font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.opts .sl { flex: 1 1 100%; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; margin: 4px 8px 6px 0; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 13.5px; color: var(--ink2); }
+.seg button.on { background: var(--ink); color: #fff; }
+.btn { border: 1px solid var(--ink); background: var(--ink); color: #fff; border-radius: 8px; padding: 5px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.btn.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .45; cursor: default; }
+.player { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; padding: 0 4px; }
+.player .scrub { flex: 1 1 100%; }
+.speed { margin-left: auto; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.speed input { width: 90px; }
+
+.readout { background: #f7f6f2; border: 1px solid var(--line); border-radius: 10px; padding: 9px 13px; margin: 10px 4px 2px; font-size: 14px; line-height: 1.8; }
+.readout b { color: var(--accent); }
+.rowv { margin: 1px 0; }
+.ok { color: var(--ok); font-weight: 700; }
+.bad { color: var(--bad); font-weight: 700; }
+.derive { margin-top: 10px; font-size: 14.5px; }
+.derive ol { padding-left: 20px; margin: 4px 0; }
+.derive li { margin-bottom: 4px; }
+.tip { background: #fbf3e4; border-left: 3px solid #e2a54c; padding: 7px 12px; border-radius: 6px; margin: 8px 0; font-size: 14px; }
+.mt { margin-top: 12px; }
+.formula { text-align: center; font-size: 17px; margin: 8px 0; }
+
+.typebar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.typebar.sm { margin-bottom: 6px; }
+.typebar button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 12px; cursor: pointer; font: inherit; font-size: 13.5px; color: var(--ink2); }
+.typebar .no { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; background: #ece8de; color: var(--ink); font-size: 12px; margin-right: 6px; }
+.typebar button.on { border-color: var(--accent); color: var(--ink); box-shadow: 0 0 0 2px rgba(181,69,47,.15); }
+.typebar button.on .no { background: var(--accent); color: #fff; }
+.typebar.sm button { padding: 4px 10px; font-size: 13px; }
+
+.quizbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.score b { color: var(--accent); font-size: 18px; }
+.q { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 14px; }
+.qh { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+.qn { font-weight: 700; }
+.lv { font-size: 12px; padding: 1px 9px; border-radius: 999px; color: #fff; flex: none; }
+.lv.easy { background: #4c8b5f; } .lv.mid { background: #c27a2c; } .lv.hard { background: #b5452f; }
+.q .opts { display: grid; gap: 6px; }
+.opt { border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; background: #fcfbf8; text-align: left; font: inherit; font-size: 14.5px; }
+.opt:hover { background: #f4f1e8; }
+.opt.right { border-color: var(--ok); background: #e9f6ec; }
+.opt.wrong { border-color: var(--bad); background: #fbeaea; }
+.ansrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ansrow input[type=text] { width: 120px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.fb { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: #f7f6f2; font-size: 14px; }
+.fb.show { display: block; }
+.fb .res { font-weight: 700; margin-bottom: 4px; }
+.fb .res.ok { color: var(--ok); } .fb .res.no { color: var(--bad); }
+.fb .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.foot { color: var(--muted); font-size: 13px; padding-top: 10px; padding-bottom: 40px; }
+
+@media (max-width: 960px) {
+  .grid2, .grid2.wide-left, .fb .cols { grid-template-columns: minmax(0, 1fr); }
+  .hero h1 { font-size: 26px; }
+}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">高中物理 · 动量与质心</p>
+    <h1>质心与人船模型 交互演示</h1>
+    <p class="sub">人船模型（地面参考系 / 质心参考系）、等效模型、质心的确定方法、质心与力的作用点、质心运动定理、杠杆规则，配 10 道分层练习（简单 4 · 中档 4 · 难 2）。</p>
+  </div>
+  <nav class="tabs"><div class="wrap">
+    <a href="#boat">人船模型</a><a href="#equiv">等效模型</a><a href="#find">质心的确定</a><a href="#force">质心与力</a><a href="#motion">质心运动</a><a href="#lever">杠杆规则</a><a href="#quiz">练习题</a>
+  </div></nav>
+</header>
+<main>
+<section id="boat" class="wrap sec">
+  <h2>一、人船模型</h2>
+  <p class="lead">静止在平静水面上的船，船上的人走动（不计水的阻力）。水平方向系统不受外力，<b>总动量守恒、质心不动</b>。船头、船尾各站一个人时，可模拟“两个质量不同的人互换位置”。可在<b>地面参考系</b>和<b>质心参考系</b>间切换，并加上初速度 v₀ 看看两种参考系下的区别。</p>
+  <div id="boatHost"></div>
+</section>
+<section id="equiv" class="wrap sec">
+  <h2>二、可等效为人船模型的其他模型</h2>
+  <p class="lead">只要满足“某一方向上<b>合外力为零</b>（或外力远小于内力）、<b>初速度为零</b>”，系统质心在该方向就不动，位移与质量成反比 —— 都能套用人船模型。</p>
+  <div id="equivHost"></div>
+</section>
+<section id="find" class="wrap sec">
+  <h2>三、质心的确定方法</h2>
+  <p class="lead">质量分布的“平均位置”。质点系用加权平均（或合并法）；规则均匀物体用对称、分割、割补；不规则薄板可以用悬挂法；密度不均匀则要考虑质量分布。</p>
+  <div id="findHost"></div>
+</section>
+<section id="force" class="wrap sec">
+  <h2>四、质心是力的作用点</h2>
+  <p class="lead">重力可以等效为作用在质心的一个力；任何外力的合效果对<b>质心运动</b>而言，都相当于作用在质心上。</p>
+  <div id="forceHost"></div>
+</section>
+<section id="motion" class="wrap sec">
+  <h2>五、质心的运动状态</h2>
+  <p class="lead">系统不受外力时，质心的运动状态保持不变：静止的保持静止，运动的做匀速直线运动 —— 无论内部是弹簧振动还是爆炸。</p>
+  <div id="motionHost"></div>
+</section>
+<section id="lever" class="wrap sec">
+  <h2>六、质心的“杠杆规则”（力臂规则）</h2>
+  <div id="leverHost"></div>
+</section>
+<section id="quiz" class="wrap sec">
+  <h2>七、练习题</h2>
+  <p class="lead">简单题考查概念理解；中档、难题可以先用动量守恒（定理）列式，再对比<b>站在质心角度</b>看问题的简洁解法。</p>
+  <div id="quizHost"></div>
+</section>
+</main>
+<footer class="wrap foot"><p>说明：动画中的运动快慢只为示意；位移结论与运动快慢无关。所有量取国际单位，g 取 10 m/s²。</p></footer>
+<script>
+/* 公共工具：画布、滑块、分段按钮、播放器、绘图辅助 */
+(function () {
+  'use strict';
+  const U = (window.U = {});
+  U.$ = (s, r) => (r || document).querySelector(s);
+  U.h = (tag, attrs, html) => {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'style') e.style.cssText = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  U.fmt = (x, n) => {
+    n = n == null ? 2 : n;
+    let s = (+x).toFixed(n);
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    if (s === '-0') s = '0';
+    return s;
+  };
+  U.clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  U.lerp = (a, b, t) => a + (b - a) * t;
+
+  /* ---------- 画布 ---------- */
+  U.canvas = (host, w, h) => {
+    const cv = document.createElement('canvas');
+    cv.className = 'cv';
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = w * dpr; cv.height = h * dpr;
+    cv.style.aspectRatio = w + ' / ' + h;
+    host.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const c = { cv, ctx, w, h };
+    c.pos = e => {
+      const r = cv.getBoundingClientRect();
+      return [(e.clientX - r.left) * w / r.width, (e.clientY - r.top) * h / r.height];
+    };
+    return c;
+  };
+
+  /* 统一调度：只对可见画布调用 fn(dt) */
+  const tickers = [];
+  U.loop = (c, fn) => {
+    const t = { fn, vis: true };
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { t.vis = es[0].isIntersecting; }).observe(c.cv);
+    tickers.push(t);
+  };
+  U.step = (n, dt) => { for (let i = 0; i < n; i++) for (const t of tickers) t.fn(dt); };   // 手动快进（调试用）
+  let last = performance.now();
+  (function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    for (const t of tickers) if (t.vis) t.fn(dt);
+    requestAnimationFrame(frame);
+  })(last);
+
+  /* ---------- 控件 ---------- */
+  U.slider = (host, o) => {
+    const row = U.h('label', { class: 'sl' });
+    row.innerHTML = `<span class="n">${o.label}</span><input type="range" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.value}"><span class="v"></span>`;
+    const inp = row.querySelector('input'), v = row.querySelector('.v');
+    const fmt = o.fmt || (x => U.fmt(x, 2) + (o.unit ? ' ' + o.unit : ''));
+    const upd = () => { v.textContent = fmt(+inp.value); };
+    inp.addEventListener('input', () => { upd(); o.onInput && o.onInput(+inp.value); });
+    upd(); host.appendChild(row);
+    return { el: row, inp, get: () => +inp.value, set: x => { inp.value = x; upd(); }, setRange: (a, b) => { inp.min = a; inp.max = b; upd(); } };
+  };
+  U.seg = (host, items, cur, cb) => {
+    const box = U.h('div', { class: 'seg' });
+    const btns = {};
+    items.forEach(([k, t]) => {
+      const b = U.h('button', { type: 'button' }, t);
+      b.onclick = () => { set(k); cb(k); };
+      box.appendChild(b); btns[k] = b;
+    });
+    const set = k => { for (const x in btns) btns[x].classList.toggle('on', x === k); };
+    set(cur); host.appendChild(box);
+    return { el: box, set };
+  };
+  U.btn = (host, text, cb, cls) => {
+    const b = U.h('button', { type: 'button', class: 'btn ' + (cls || '') }, text);
+    b.onclick = cb; host.appendChild(b); return b;
+  };
+  U.check = (host, label, val, cb) => {
+    const l = U.h('label', { class: 'chk' }, `<input type="checkbox" ${val ? 'checked' : ''}> ${label}`);
+    l.querySelector('input').addEventListener('change', e => cb(e.target.checked));
+    host.appendChild(l); return l;
+  };
+
+  /* 播放器：u ∈ [0,1] */
+  U.player = (host, o) => {
+    const box = U.h('div', { class: 'player' });
+    const st = { u: 0, playing: false, speed: 1, T: o.T || 6, onChange: () => {} };
+    const bp = U.btn(box, '▶ 播放', () => {
+      if (st.u >= 1) set(0);
+      st.playing = !st.playing; bp.textContent = st.playing ? '⏸ 暂停' : '▶ 播放';
+    });
+    U.btn(box, '↺ 重置', () => { st.playing = false; bp.textContent = '▶ 播放'; set(0); }, 'ghost');
+    const sp = U.h('label', { class: 'speed' }, '速度 <input type="range" min="0.25" max="3" step="0.25" value="1">');
+    sp.querySelector('input').addEventListener('input', e => { st.speed = +e.target.value; });
+    box.appendChild(sp);
+    const scrub = U.h('input', { type: 'range', min: 0, max: 1000, value: 0, class: 'scrub' });
+    scrub.addEventListener('input', () => { st.playing = false; bp.textContent = '▶ 播放'; set(scrub.value / 1000); });
+    box.appendChild(scrub);
+    const set = u => { st.u = U.clamp(u, 0, 1); scrub.value = Math.round(st.u * 1000); st.onChange(st.u); };
+    st.set = set;
+    st.tick = dt => {
+      if (!st.playing) return;
+      set(st.u + dt * st.speed / st.T);
+      if (st.u >= 1) { st.playing = false; bp.textContent = '▶ 重播'; }
+    };
+    st.restart = () => { set(0); st.playing = true; bp.textContent = '⏸ 暂停'; };
+    host.appendChild(box);
+    return st;
+  };
+
+  /* ---------- 绘图 ---------- */
+  U.arrow = (ctx, x1, y1, x2, y2, col, w, head) => {
+    w = w || 2; head = head || 9;
+    const a = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1);
+    if (L < 1) return;
+    ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+    const hh = Math.min(head, L * 0.6);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * hh * 0.7, y2 - Math.sin(a) * hh * 0.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hh * Math.cos(a - 0.4), y2 - hh * Math.sin(a - 0.4));
+    ctx.lineTo(x2 - hh * Math.cos(a + 0.4), y2 - hh * Math.sin(a + 0.4));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  U.line = (ctx, x1, y1, x2, y2, col, w, dash) => {
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w || 1; if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  };
+  U.dot = (ctx, x, y, r, fill, stroke) => {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+  };
+  U.text = (ctx, s, x, y, o) => {
+    o = o || {};
+    ctx.save();
+    ctx.font = `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${o.size || 14}px ${o.italic ? '"Times New Roman",serif' : '"PingFang SC","Microsoft YaHei",sans-serif'}`;
+    ctx.fillStyle = o.col || '#222'; ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.base || 'alphabetic';
+    if (o.halo) { ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
+    ctx.fillText(s, x, y); ctx.restore();
+  };
+  U.person = (ctx, x, fy, H, col, ph) => {
+    const sw = ph == null ? H * 0.06 : Math.sin(ph) * H * 0.13;
+    const hip = fy - H * 0.45, sh = fy - H * 0.8, hy = fy - H * 0.9;
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, H * 0.065);
+    const L = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
+    L(x, hip, x + sw, fy); L(x, hip, x - sw, fy); L(x, hip, x, sh);
+    L(x, sh + H * 0.02, x - sw * 0.9, hip + H * 0.04); L(x, sh + H * 0.02, x + sw * 0.9, hip + H * 0.04);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, hy, H * 0.13, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  };
+  /* 水平方括号标注位移：from→to 在 y 处 */
+  U.dim = (ctx, x1, x2, y, label, col) => {
+    col = col || '#c0392b';
+    U.line(ctx, x1, y - 6, x1, y + 6, col, 1.5); U.line(ctx, x2, y - 6, x2, y + 6, col, 1.5);
+    if (Math.abs(x2 - x1) > 3) U.arrow(ctx, x1, y, x2, y, col, 2, 8);
+    U.text(ctx, label, (x1 + x2) / 2, y - 9, { col, size: 13, bold: true, halo: true });
+  };
+})();
+
+</script>
+<script>
+/* 人船模型：单人 / 两人互换；地面参考系 vs 质心参考系 */
+(function () {
+  'use strict';
+  const host = U.$('#boatHost');
+  const P = { mode: 'swap', frame: 'ground', M: 200, m1: 60, m2: 40, D: 5, v0: 0, walk: 'uni', stag: false };
+  const TDUR = 6; // 动画对应的真实时间（s）
+
+  host.innerHTML = '<div class="grid2 wide-left"><div class="card fig" id="boatFig"></div><div class="card" id="boatSide"></div></div>';
+  const fig = U.$('#boatFig'), side = U.$('#boatSide');
+  const c = U.canvas(fig, 900, 400), ctx = c.ctx;
+  const play = U.player(fig, { T: TDUR });
+  const info = U.h('div', { class: 'readout', id: 'boatInfo' });
+  fig.appendChild(info);
+
+  /* 走法：u→相对位移比例 */
+  const G = {
+    uni: u => u,
+    out: u => 1 - (1 - u) * (1 - u),
+    smooth: u => u * u * (3 - 2 * u),
+    stop: u => (u < 0.3 ? u / 0.3 * 0.4 : u < 0.55 ? 0.4 : 0.4 + (u - 0.55) / 0.45 * 0.6)
+  };
+  const g1 = u => G[P.walk](u);
+  const g2 = u => (P.stag ? G[P.walk](U.clamp((u - 0.3) / 0.7, 0, 1)) : G[P.walk](u));
+
+  const m2e = () => (P.mode === 'single' ? 0 : P.m2);
+  function state(u) {
+    const Mt = P.M + P.m1 + m2e(), t = u * TDUR;
+    const s1 = -P.D / 2 + P.D * g1(u), s2 = P.D / 2 - P.D * g2(u);
+    const Xcm0 = (P.m1 * (-P.D / 2) + m2e() * (P.D / 2)) / Mt;
+    const Xcm = Xcm0 + P.v0 * t;
+    const xb = Xcm - (P.m1 * s1 + m2e() * s2) / Mt;
+    return { Mt, t, s1, s2, Xcm, Xcm0, xb, x1: xb + s1, x2: xb + s2 };
+  }
+  const vel = u => {
+    const e = 1e-3, a = state(Math.max(0, u - e)), b = state(Math.min(1, u + e)), dt = (b.t - a.t) || 1;
+    return { vb: (b.xb - a.xb) / dt, v1: (b.x1 - a.x1) / dt, v2: (b.x2 - a.x2) / dt };
+  };
+
+  function draw() {
+    const u = play.u, S = state(u), S0 = state(0);
+    const W = c.w, Hh = c.h, sc = 58, ox = 450, wl = 262, rulerY = Hh - 34;
+    const cam = P.frame === 'com' ? S.Xcm - S.Xcm0 : 0;     // 相机位置（m）
+    const X = x => ox + (x - cam) * sc;
+    ctx.clearRect(0, 0, W, Hh);
+    ctx.fillStyle = '#eaf2fa'; ctx.fillRect(0, 0, W, wl);
+    ctx.fillStyle = '#a9cfea'; ctx.fillRect(0, wl, W, Hh - wl);
+    // 水波
+    ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1.5;
+    for (let r = 0; r < 4; r++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 8) { const y = wl + 14 + r * 22 + Math.sin((x + r * 40 - cam * sc) / 26) * 2.2; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    // 岸边标尺（固定在地面上）
+    ctx.fillStyle = '#f4efe3'; ctx.fillRect(0, rulerY - 18, W, 40);
+    U.line(ctx, 0, rulerY - 18, W, rulerY - 18, '#8a7f66', 1.5);
+    const x0 = Math.floor(cam - ox / sc) - 1, x1 = Math.ceil(cam + (W - ox) / sc) + 1;
+    for (let k = x0; k <= x1; k++) {
+      const px = X(k); if (px < -10 || px > W + 10) continue;
+      U.line(ctx, px, rulerY - 18, px, rulerY - 8, '#8a7f66', 1.5);
+      U.text(ctx, k + ' m', px, rulerY + 8, { size: 11, col: '#6b6350' });
+    }
+    U.text(ctx, '岸（地面）标尺', 8, rulerY - 22, { size: 11, col: '#8a7f66', align: 'left' });
+
+    const Lb = P.D + 1, deck = wl - 22;
+    const hull = (xc, alpha, line) => {
+      const l = X(xc - Lb / 2), r = X(xc + Lb / 2), bl = X(xc - Lb / 2 + 0.45), br = X(xc + Lb / 2 - 0.45), bot = wl + 26;
+      ctx.beginPath(); ctx.moveTo(l - 6, deck); ctx.lineTo(r + 6, deck); ctx.lineTo(br, bot); ctx.lineTo(bl, bot); ctx.closePath();
+      if (line) { ctx.setLineDash([5, 4]); ctx.strokeStyle = '#7a6347'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+      else { ctx.fillStyle = `rgba(139,98,52,${alpha})`; ctx.fill(); ctx.fillStyle = `rgba(110,74,36,${alpha})`; ctx.fillRect(l - 6, deck - 3, r - l + 12, 5); }
+    };
+    const ghostX = S0.xb + cam;           // 质心系中，“初位置”固定在屏幕上同一处
+    hull(ghostX, 1, true);                // 初位置虚线
+    hull(S.xb, 1, false);
+    U.text(ctx, `船  M = ${P.M} kg`, X(S.xb), wl + 17, { size: 12, col: '#fff', bold: true });
+
+    // 人
+    const dxdu = vel(u), walking = Math.abs(dxdu.v1 - dxdu.vb) > 0.02 || Math.abs(dxdu.v2 - dxdu.vb) > 0.02;
+    const ph = S.t * 6;
+    const ph1 = Math.abs(dxdu.v1 - dxdu.vb) > 0.02 ? ph : null, ph2 = Math.abs(dxdu.v2 - dxdu.vb) > 0.02 ? ph : null;
+    const hp = 88;
+    U.person(ctx, X(S.x1), deck - 3, hp * (0.86 + 0.14 * Math.cbrt(P.m1 / 60)), '#2d5fa8', ph1);
+    U.text(ctx, `m₁=${P.m1}`, X(S.x1), deck - hp - 14, { size: 12, col: '#2d5fa8', bold: true });
+    if (P.mode === 'swap') {
+      U.person(ctx, X(S.x2), deck - 3, hp * (0.86 + 0.14 * Math.cbrt(P.m2 / 60)), '#d0782b', ph2);
+      U.text(ctx, `m₂=${P.m2}`, X(S.x2), deck - hp - 14, { size: 12, col: '#d0782b', bold: true });
+    }
+    // 质心线
+    const xc = X(S.Xcm);
+    U.line(ctx, xc, 22, xc, rulerY - 18, '#d0382b', 1.6, [6, 5]);
+    U.dot(ctx, xc, 34, 5, '#d0382b', '#fff');
+    U.text(ctx, '系统质心 C', xc + 9, 38, { size: 12, col: '#d0382b', bold: true, align: 'left', halo: true });
+    // 船位移标注
+    const dispY = wl + 68;
+    const dB = S.xb - cam - S0.xb;
+    U.dim(ctx, X(ghostX), X(S.xb), dispY, `Δx船 = ${U.fmt(dB, 2)} m（${P.frame === 'com' ? '相对质心系' : '相对地面'}）`, '#8a5a2b');
+    // 左右方向提示
+    U.text(ctx, '← 船尾', 12, 22, { size: 12, col: '#6b7486', align: 'left' });
+    U.text(ctx, '船头 →（向右为正）', W - 12, 22, { size: 12, col: '#6b7486', align: 'right' });
+    // 参考系徽标
+    ctx.fillStyle = P.frame === 'com' ? '#fbe3e0' : '#e1ebf7';
+    ctx.strokeStyle = P.frame === 'com' ? '#d0382b' : '#2d5fa8'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W - 168, 40, 158, 26, 8) : ctx.rect(W - 168, 40, 158, 26); ctx.fill(); ctx.stroke();
+    U.text(ctx, P.frame === 'com' ? '质心参考系（随 C 运动）' : '地面参考系（岸上观察）', W - 89, 58, { size: 13, bold: true, col: P.frame === 'com' ? '#b02a1e' : '#1f4a8c' });
+    updateInfo(u, S, dxdu);
+  }
+
+  function updateInfo(u, S, v) {
+    const Mt = S.Mt, m2 = m2e(), q = P.v0;
+    const dRel = -(P.m1 - m2) * P.D / Mt;                // 相对质心的船位移
+    const x1g = P.D + dRel, x2g = -P.D + dRel;
+    const p = (m, vv) => U.fmt(m * vv, 1);
+    let html = '';
+    if (P.frame === 'ground') {
+      html += `<div class="rowv"><b>地面系</b>　Σp = M·v船 + m₁v₁${m2 ? ' + m₂v₂' : ''} = ${p(P.M, v.vb)} + ${p(P.m1, v.v1)}${m2 ? ' + ' + p(m2, v.v2) : ''} = <b>${U.fmt(P.M * v.vb + P.m1 * v.v1 + m2 * v.v2, 1)}</b> kg·m/s（恒定 = Mₜ·v₀ = ${U.fmt(Mt * q, 1)}）</div>`;
+    } else {
+      const vc = q;
+      html += `<div class="rowv"><b>质心系</b>　Σp′ = M(v船−v₀) + m₁(v₁−v₀)${m2 ? ' + m₂(v₂−v₀)' : ''} = ${p(P.M, v.vb - vc)} + ${p(P.m1, v.v1 - vc)}${m2 ? ' + ' + p(m2, v.v2 - vc) : ''} = <b>${U.fmt(P.M * (v.vb - vc) + P.m1 * (v.v1 - vc) + m2 * (v.v2 - vc), 1)}</b> kg·m/s（恒为 0）</div>`;
+    }
+    html += `<div class="rowv">当前位置（地面）：船心 ${U.fmt(S.xb, 2)} m，人₁ ${U.fmt(S.x1, 2)} m${m2 ? '，人₂ ' + U.fmt(S.x2, 2) + ' m' : ''}；质心 ${U.fmt(S.Xcm, 2)} m</div>`;
+    info.innerHTML = html;
+  }
+
+  /* ---------- 右侧：参数与推导 ---------- */
+  side.innerHTML = '<h3>人船模型</h3>';
+  const modeSeg = U.seg(side, [['single', '单人 船尾→船头'], ['swap', '两人互换位置']], P.mode, k => { P.mode = k; sync(); });
+  const frameSeg = U.seg(side, [['ground', '地面参考系'], ['com', '质心参考系']], P.frame, k => { P.frame = k; sync(); });
+  const sl = {};
+  const mk = (k, label, min, max, step, unit) => {
+    sl[k] = U.slider(side, { label, min, max, step, value: P[k], unit, onInput: v => { P[k] = v; sync(true); } });
+  };
+  mk('M', '船质量 M', 50, 400, 10, 'kg');
+  mk('m1', '船尾人 m₁', 10, 100, 5, 'kg');
+  mk('m2', '船头人 m₂', 10, 100, 5, 'kg');
+  mk('D', '两人走过距离 D', 2, 8, 0.5, 'm');
+  mk('v0', '系统初速度 v₀', 0, 0.5, 0.05, 'm/s');
+  const opt = U.h('div', { class: 'opts' });
+  side.appendChild(opt);
+  const walkSel = U.h('label', { class: 'sl' }, '<span class="n">走法</span><select><option value="uni">匀速走</option><option value="out">先快后慢</option><option value="smooth">慢—快—慢</option><option value="stop">走走停停</option></select><span class="v"></span>');
+  walkSel.querySelector('select').addEventListener('change', e => { P.walk = e.target.value; draw(); });
+  opt.appendChild(walkSel);
+  U.check(opt, '两人不同时出发（人₂晚一点）', false, v => { P.stag = v; draw(); });
+  const derive = U.h('div', { class: 'derive', id: 'boatDerive' });
+  side.appendChild(derive);
+
+  function sync(reset) {
+    modeSeg.set(P.mode); frameSeg.set(P.frame);
+    sl.m2.el.style.display = P.mode === 'swap' ? '' : 'none';
+    if (reset) play.set(0);
+    renderDerive(); draw();
+  }
+
+  function renderDerive() {
+    const m2 = m2e(), Mt = P.M + P.m1 + m2, dRel = -(P.m1 - m2) * P.D / Mt;
+    const d = U.fmt(dRel, 3), x1 = U.fmt(P.D + dRel, 3), x2 = U.fmt(-P.D + dRel, 3);
+    let h = '';
+    if (P.frame === 'ground') {
+      h += `<h4>地面系解法（动量守恒）</h4>
+      <ol>
+        <li>水平方向不受外力 → 动量守恒，开始时 Σp=${U.fmt(Mt * P.v0, 1)}。</li>
+        <li>取 v₀=0（即扣除整体漂移）。人在船上走，不论快慢：<br><b>M·v船 + m₁v₁${m2 ? ' + m₂v₂' : ''} = 0</b>，对时间累积得位移关系<br><b>M·x船 + m₁x₁${m2 ? ' + m₂x₂' : ''} = 0</b>（x 均为对地位移）。</li>
+        <li>人对地位移 = 人对船位移 + 船位移：x₁ = ${U.fmt(P.D, 1)} + x船${m2 ? `，x₂ = −${U.fmt(P.D, 1)} + x船` : ''}。</li>
+        <li>代入：${P.M}·x船 + ${P.m1}(${U.fmt(P.D, 1)} + x船)${m2 ? ` + ${m2}(−${U.fmt(P.D, 1)} + x船)` : ''} = 0 ⟹ <b>x船 = −${m2 ? '(m₁−m₂)' : 'm₁'}D/Mₜ = ${d} m</b>。</li>
+        <li>人₁对地 ${x1} m${m2 ? `，人₂对地 ${x2} m` : ''}。</li>
+      </ol>`;
+    } else {
+      h += `<h4>质心系解法（质心不动）</h4>
+      <ol>
+        <li>系统外力为零 → 质心要么静止要么匀速；换到随质心运动的惯性系，<b>质心始终在原处</b>（图中红虚线不动，岸反而向后漂）。</li>
+        <li>质心位置不变：<b>M·x船 + m₁x₁${m2 ? ' + m₂x₂' : ''} = 0</b>（各量为相对质心系的位移）。</li>
+        <li>几何关系同上：x₁ = x船 + D${m2 ? '，x₂ = x船 − D' : ''}。</li>
+        <li>解得 <b>x船 = −${m2 ? '(m₁−m₂)' : 'm₁'}D/Mₜ = ${d} m</b>（${dRel < 0 ? '向船尾' : dRel > 0 ? '向船头' : '不动'}）。</li>
+      </ol>
+      <p class="tip">一句话：<b>质量 × 位移之和 = 0</b>。人往一边走，船就往反方向退，退多少只由质量和相对位移决定，与走得快慢、中途停不停无关。</p>`;
+    }
+    if (P.mode === 'swap') h += `<p class="tip">两人互换：重者（${P.m1 > m2 ? 'm₁' : P.m1 < m2 ? 'm₂' : '无'}）所走方向的反方向即为船的位移方向；质量相等时船不动。</p>`;
+    derive.innerHTML = h;
+  }
+
+  play.onChange = draw;
+  U.loop(c, dt => play.tick(dt));
+  sync(false);
+  play.restart();
+
+  window.Boat = {
+    set(o) {
+      Object.assign(P, o);
+      ['M', 'm1', 'm2', 'D', 'v0'].forEach(k => { sl[k].set(P[k]); });
+      sync(true);
+    },
+    restart() { play.restart(); }
+  };
+})();
+
+</script>
+<script>
+/* 等效人船模型：半圆槽、斜面劈、气球绳梯、冰面拉绳、小车摆球 */
+(function () {
+  'use strict';
+  const host = U.$('#equivHost');
+  host.innerHTML = '<div class="typebar" id="eqBar"></div><div class="grid2 wide-left"><div class="card fig" id="eqFig"></div><div class="card" id="eqSide"></div></div>';
+  const fig = U.$('#eqFig'), side = U.$('#eqSide');
+  const c = U.canvas(fig, 900, 400), ctx = c.ctx;
+  const play = U.player(fig, { T: 5 });
+  const mapBox = U.h('div', { class: 'readout' });
+  fig.appendChild(mapBox);
+  const F = U.fmt;
+
+  /* 通用：地面、虚线幽灵、底部位移标注 */
+  const ground = (y, ox, sc, cam) => {
+    ctx.fillStyle = '#efe9da'; ctx.fillRect(0, y, c.w, c.h - y);
+    U.line(ctx, 0, y, c.w, y, '#8a7f66', 2);
+  };
+  const bg = () => { ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#f6f9fc'; ctx.fillRect(0, 0, c.w, c.h); };
+
+  const models = [
+    /* ---------------- 半圆槽 ---------------- */
+    {
+      id: 'trough', name: '半圆槽上的滑块',
+      params: [{ k: 'M', label: '槽质量 M', min: 0.5, max: 10, step: 0.5, v: 3, unit: 'kg' }, { k: 'm', label: '球质量 m', min: 0.25, max: 5, step: 0.25, v: 1, unit: 'kg' }, { k: 'R', label: '半径 R', min: 0.4, max: 1.4, step: 0.05, v: 0.8, unit: 'm' }],
+      map: '人 ↔ 小球　船 ↔ 槽　人在船上走过的距离 D ↔ 球相对槽的水平位移 2R',
+      draw(P, u) {
+        const sc = 105, floor = 330, th = -Math.PI / 2 + Math.PI * u;
+        const Xc = -P.m * P.R * (Math.sin(th) + 1) / (P.M + P.m);
+        const X0 = 450, cx = X0 + Xc * sc, cx0 = X0, cy = floor - P.R * sc;
+        ground(floor);
+        const bowl = (x, dash) => {
+          ctx.save(); ctx.lineWidth = 0.13 * sc; ctx.lineCap = 'butt';
+          ctx.strokeStyle = dash ? 'rgba(122,99,71,.35)' : '#8b6234';
+          if (dash) ctx.setLineDash([6, 5]);
+          ctx.beginPath(); ctx.arc(x, cy, P.R * sc + 0.065 * sc, 0, Math.PI, false); ctx.stroke(); ctx.restore();
+        };
+        bowl(cx0, true); bowl(cx, false);
+        U.line(ctx, cx - P.R * sc - 12, cy, cx + P.R * sc + 12, cy, 'rgba(0,0,0,.25)', 1, [3, 3]);
+        const bx = cx + P.R * sc * Math.sin(th), by = cy + P.R * sc * Math.cos(th);
+        const r = 7 + 5 * Math.cbrt(P.m / 1);
+        U.dot(ctx, bx, by, r, '#2d5fa8', '#fff');
+        const Xcm = X0 + ((P.M * 0 + P.m * (-P.R)) / (P.M + P.m)) * sc;
+        U.line(ctx, Xcm, 40, Xcm, floor, '#d0382b', 1.6, [6, 5]); U.dot(ctx, Xcm, 52, 5, '#d0382b', '#fff');
+        U.text(ctx, '系统质心的水平位置（不动）', Xcm + 8, 56, { size: 12, col: '#d0382b', bold: true, align: 'left', halo: true });
+        U.text(ctx, `槽 M=${P.M}kg`, cx, floor + 20, { size: 13, col: '#8b6234', bold: true });
+        U.dim(ctx, cx0, cx, floor + 58, `Δx槽 = ${F(Xc, 3)} m`, '#8b6234');
+        U.text(ctx, `球 m=${P.m}kg`, bx, by - r - 6, { size: 12, col: '#2d5fa8', bold: true });
+      },
+      info(P) {
+        const d = P.m * 2 * P.R / (P.M + P.m);
+        return `球相对槽水平走过 2R = ${F(2 * P.R, 2)} m。系统水平动量守恒 ⟹ <b>M·x槽 = m·x球</b>，且 x球 + x槽 = 2R（相对位移）：<br>
+        槽的位移 = <b>m·2R/(M+m) = ${F(d, 3)} m</b>（方向与球相反），球对地位移 = 2MR/(M+m) = ${F(2 * P.R - d, 3)} m。`;
+      }
+    },
+    /* ---------------- 斜面劈 ---------------- */
+    {
+      id: 'wedge', name: '光滑斜面上的滑块',
+      params: [{ k: 'M', label: '斜劈质量 M', min: 0.5, max: 10, step: 0.5, v: 4, unit: 'kg' }, { k: 'm', label: '滑块质量 m', min: 0.25, max: 5, step: 0.25, v: 1, unit: 'kg' }, { k: 'b', label: '斜面水平宽 b', min: 1, max: 3, step: 0.1, v: 2.4, unit: 'm' }, { k: 'h', label: '斜面高 h', min: 0.6, max: 2, step: 0.1, v: 1.4, unit: 'm' }],
+      map: '人 ↔ 滑块　船 ↔ 斜劈　D ↔ 滑块相对斜劈的水平位移 b（与高度 h 无关）',
+      draw(P, u) {
+        const sc = 105, floor = 330, X0 = 450 - P.b * sc / 2;
+        const dx = -P.m * P.b * u / (P.M + P.m);
+        const wedge = (off, dash) => {
+          const x = X0 + off * sc;
+          ctx.beginPath(); ctx.moveTo(x, floor); ctx.lineTo(x + P.b * sc, floor); ctx.lineTo(x, floor - P.h * sc); ctx.closePath();
+          if (dash) { ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(122,99,71,.5)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+          else { ctx.fillStyle = '#b08a56'; ctx.fill(); ctx.strokeStyle = '#6e4a24'; ctx.lineWidth = 2; ctx.stroke(); }
+        };
+        ground(floor); wedge(0, true); wedge(dx, false);
+        const x = X0 + dx * sc;
+        const px = x + P.b * sc * u, py = floor - P.h * sc * (1 - u);
+        const ang = Math.atan2(P.h, P.b); // 斜面向右下
+        ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+        const bw = 18 + 8 * Math.cbrt(P.m), bh = 14 + 5 * Math.cbrt(P.m);
+        ctx.fillStyle = '#2d5fa8'; ctx.fillRect(-bw / 2, -bh, bw, bh); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(-bw / 2, -bh, bw, bh);
+        ctx.restore();
+        const Xcm = X0 + ((P.m * 0) / (P.M + P.m)) * sc + (P.b / 3 * P.M) / (P.M + P.m) * sc * 0; // 仅示意
+        const cmx = X0 + (P.M * (P.b / 3) + P.m * 0) / (P.M + P.m) * sc;
+        U.line(ctx, cmx, 40, cmx, floor, '#d0382b', 1.6, [6, 5]); U.dot(ctx, cmx, 52, 5, '#d0382b', '#fff');
+        U.text(ctx, '系统质心的水平位置（不动）', cmx + 8, 56, { size: 12, col: '#d0382b', bold: true, align: 'left', halo: true });
+        U.dim(ctx, X0, X0 + dx * sc, floor + 36, `Δx劈 = ${F(dx, 3)} m`, '#8b6234');
+        U.text(ctx, `滑块 m=${P.m}kg`, px, py - bh - 14, { size: 12, col: '#2d5fa8', bold: true });
+      },
+      info(P) {
+        const d = P.m * P.b / (P.M + P.m);
+        return `滑块相对斜劈水平走过 b = ${F(P.b, 2)} m。水平方向无外力 ⟹ <b>M·x劈 = m·x块</b>，x块 + x劈 = b：<br>
+        斜劈位移 = <b>m·b/(M+m) = ${F(d, 3)} m</b>（向左），滑块对地水平位移 = M·b/(M+m) = ${F(P.b - d, 3)} m。`;
+      }
+    },
+    /* ---------------- 气球绳梯 ---------------- */
+    {
+      id: 'balloon', name: '气球与绳梯',
+      params: [{ k: 'M', label: '气球质量 M', min: 100, max: 400, step: 10, v: 200, unit: 'kg' }, { k: 'm', label: '人质量 m', min: 30, max: 90, step: 5, v: 50, unit: 'kg' }, { k: 'H', label: '人离地高度 H', min: 4, max: 10, step: 0.5, v: 10, unit: 'm' }, { k: 'Ld', label: '绳梯长度 L', min: 6, max: 20, step: 0.5, v: 12.5, unit: 'm' }],
+      map: '把“人在船上走水平方向”换成“人在气球绳梯上走竖直方向”：竖直方向系统所受合外力为零（浮力 = 总重力）',
+      draw(P, u) {
+        const sc = 13, g = 366;
+        const rMax = P.H * (P.M + P.m) / P.M;                     // 人刚好落地所需相对位移
+        const r = Math.min(P.Ld * u, rMax);
+        const yb = P.H + P.m * r / (P.M + P.m), yp = yb - r;         // 气球底部高度、人高度
+        const Y = h => g - h * sc;
+        ctx.fillStyle = '#e4f1fb'; ctx.fillRect(0, 0, c.w, c.h);
+        const bx = 450, balloonR = 38;
+        // 初始气球位置虚线
+        const yb0 = P.H;
+        ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(bx, Y(yb0) - balloonR - 14, balloonR, balloonR * 1.15, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        // 绳梯
+        const topY = Y(yb), botY = Y(yb - P.Ld);
+        ctx.strokeStyle = '#7a6347'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx - 7, topY); ctx.lineTo(bx - 7, botY); ctx.moveTo(bx + 7, topY); ctx.lineTo(bx + 7, botY); ctx.stroke();
+        for (let y = topY; y < botY; y += 12) U.line(ctx, bx - 7, y, bx + 7, y, '#7a6347', 1);
+        // 气球
+        ctx.fillStyle = '#e8574a'; ctx.beginPath(); ctx.ellipse(bx, topY - balloonR - 14, balloonR, balloonR * 1.15, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8b6234'; ctx.fillRect(bx - 12, topY - 14, 24, 14);
+        U.text(ctx, `气球 M=${P.M}kg`, bx, topY - balloonR - 10, { size: 12, col: '#fff', bold: true });
+        // 地面与人
+        ground(g);
+        U.person(ctx, bx + 18, Y(yp) + 4, 40, '#2d5fa8', null);
+        U.text(ctx, `人 m=${P.m}kg`, bx + 52, Y(yp) - 12, { size: 12, col: '#2d5fa8', bold: true, align: 'left' });
+        // 质心高度线（固定）
+        const hcm = (P.M * P.H + P.m * P.H) / (P.M + P.m);
+        U.line(ctx, 40, Y(hcm), 330, Y(hcm), '#d0382b', 1.5, [6, 5]); U.text(ctx, '系统质心高度（不变）', 44, Y(hcm) - 6, { size: 12, col: '#d0382b', bold: true, align: 'left', halo: true });
+        // 位移标注
+        const dyB = yb - P.H, dyP = yp - P.H;
+        U.text(ctx, `气球上升 ${F(dyB, 2)} m`, 640, 50, { size: 13, col: '#c0392b', bold: true, align: 'left' });
+        U.text(ctx, `人下降 ${F(-dyP, 2)} m`, 640, 72, { size: 13, col: '#2d5fa8', bold: true, align: 'left' });
+        const hit = yp <= 1e-6;
+        U.text(ctx, hit ? '人已着地' : (P.Ld * u >= P.Ld - 1e-6 ? `绳梯用完，人离地 ${F(yp, 2)} m（够不着！）` : '人沿绳梯下滑中…'), 640, 94, { size: 13, col: hit ? '#2f8a4c' : '#6b7486', bold: true, align: 'left' });
+      },
+      info(P) {
+        const Lmin = P.H * (P.M + P.m) / P.M;
+        return `竖直方向系统合外力为零，质心高度不变：<b>M·h气球 = m·h人</b>，h气球 + h人 = 梯子被用掉的长度。人要落地：h人 = H，则 h气球 = mH/M，<br>
+        绳梯至少 <b>L = H + mH/M = H(M+m)/M = ${F(Lmin, 2)} m</b>。当前 L = ${F(P.Ld, 1)} m：${P.Ld >= Lmin - 1e-9 ? '<span class="ok">够长，人可安全着地</span>' : '<span class="bad">不够长，人到梯端时离地 ' + F(P.H - P.M * P.Ld / (P.M + P.m), 2) + ' m</span>'}。`;
+      }
+    },
+    /* ---------------- 冰面拉绳 ---------------- */
+    {
+      id: 'rope', name: '冰面上两人拉绳相遇',
+      params: [{ k: 'm1', label: '左边人 m₁', min: 20, max: 100, step: 5, v: 60, unit: 'kg' }, { k: 'm2', label: '右边人 m₂', min: 20, max: 100, step: 5, v: 40, unit: 'kg' }, { k: 'd', label: '初始间距 d', min: 3, max: 10, step: 0.5, v: 8, unit: 'm' }],
+      map: '两人在光滑冰面上互拉，绳的拉力是内力：质心不动，相遇点就在质心处。位移与质量成反比 —— 即“杠杆规则”',
+      draw(P, u) {
+        const sc = 78, fy = 300, mt = P.m1 + P.m2;
+        const a1 = P.m2 * P.d / mt, a2 = P.m1 * P.d / mt;       // 各自总位移
+        const x1 = 450 - P.d / 2 * sc + a1 * u * sc, x2 = 450 + P.d / 2 * sc - a2 * u * sc;
+        ctx.fillStyle = '#dfeaf2'; ctx.fillRect(0, fy, c.w, c.h - fy);
+        U.line(ctx, 0, fy, c.w, fy, '#8aa9c0', 2);
+        for (let i = 0; i < 12; i++) U.line(ctx, i * 80 + 20, fy + 14, i * 80 + 60, fy + 14, 'rgba(255,255,255,.7)', 2);
+        const xc = 450 - P.d / 2 * sc + a1 * sc;
+        U.line(ctx, xc, 40, xc, fy, '#d0382b', 1.6, [6, 5]); U.dot(ctx, xc, 52, 5, '#d0382b', '#fff');
+        U.text(ctx, '质心 C（相遇点）', xc + 8, 56, { size: 12, col: '#d0382b', bold: true, align: 'left', halo: true });
+        U.line(ctx, x1 + 6, fy - 62, x2 - 6, fy - 62, '#7a6347', 2.5);
+        const h1 = 80 * (0.85 + 0.15 * Math.cbrt(P.m1 / 60)), h2 = 80 * (0.85 + 0.15 * Math.cbrt(P.m2 / 60));
+        U.person(ctx, x1, fy - 6, h1, '#2d5fa8', null); U.person(ctx, x2, fy - 6, h2, '#d0782b', null);
+        U.text(ctx, `m₁=${P.m1}kg`, x1, fy + 34, { size: 12, col: '#2d5fa8', bold: true }); U.text(ctx, `m₂=${P.m2}kg`, x2, fy + 34, { size: 12, col: '#d0782b', bold: true });
+        const x10 = 450 - P.d / 2 * sc, x20 = 450 + P.d / 2 * sc;
+        U.dim(ctx, x10, x1, fy + 64, `x₁ = ${F(a1 * u, 2)} m`, '#2d5fa8'); U.dim(ctx, x20, x2, fy + 90, `x₂ = ${F(a2 * u, 2)} m`, '#d0782b');
+      },
+      info(P) {
+        const mt = P.m1 + P.m2;
+        return `互拉过程中 m₁x₁ = m₂x₂ 且 x₁ + x₂ = d：<br><b>x₁ = m₂d/(m₁+m₂) = ${F(P.m2 * P.d / mt, 2)} m，x₂ = m₁d/(m₁+m₂) = ${F(P.m1 * P.d / mt, 2)} m</b>（轻者走得远）。`;
+      }
+    },
+    /* ---------------- 小车摆球 ---------------- */
+    {
+      id: 'cart', name: '小车上的摆球',
+      params: [{ k: 'M', label: '小车质量 M', min: 0.5, max: 8, step: 0.5, v: 3, unit: 'kg' }, { k: 'm', label: '摆球质量 m', min: 0.25, max: 4, step: 0.25, v: 1, unit: 'kg' }, { k: 'l', label: '摆长 l', min: 0.5, max: 1.5, step: 0.05, v: 1, unit: 'm' }, { k: 'a', label: '释放角 θ₀', min: 20, max: 80, step: 5, v: 60, unit: '°' }],
+      map: '人 ↔ 摆球　船 ↔ 小车　D ↔ 球相对车的水平位移 2l·sinθ₀',
+      draw(P, u) {
+        const sc = 120, floor = 330, th0 = P.a * Math.PI / 180;
+        const th = -th0 * Math.cos(Math.PI * u);
+        const Xc = -P.m * P.l * (Math.sin(th) + Math.sin(th0)) / (P.M + P.m);
+        const X0 = 450, cx = X0 + Xc * sc;
+        ground(floor);
+        const cart = (x, dash) => {
+          ctx.beginPath(); ctx.rect(x - 70, floor - 42, 140, 26);
+          if (dash) { ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(122,99,71,.5)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+          else { ctx.fillStyle = '#b08a56'; ctx.fill(); ctx.strokeStyle = '#6e4a24'; ctx.lineWidth = 2; ctx.stroke(); U.dot(ctx, x - 40, floor - 14, 11, '#444'); U.dot(ctx, x + 40, floor - 14, 11, '#444'); }
+        };
+        cart(X0, true); cart(cx, false);
+        const py = floor - 42 - 150;
+        U.line(ctx, cx, floor - 42, cx, py, '#6e4a24', 4);
+        U.line(ctx, cx - 28, py, cx + 28, py, '#6e4a24', 4);
+        const bx = cx + P.l * sc * Math.sin(th), by = py + P.l * sc * Math.cos(th);
+        U.line(ctx, cx, py, bx, by, '#333', 1.8);
+        const r = 6 + 5 * Math.cbrt(P.m); U.dot(ctx, bx, by, r, '#2d5fa8', '#fff');
+        const Xcm = X0 + (P.m * (-P.l * Math.sin(th0))) / (P.M + P.m) * sc;
+        U.line(ctx, Xcm, 40, Xcm, floor, '#d0382b', 1.6, [6, 5]); U.dot(ctx, Xcm, 52, 5, '#d0382b', '#fff');
+        U.text(ctx, '系统质心的水平位置（不动）', Xcm + 8, 56, { size: 12, col: '#d0382b', bold: true, align: 'left', halo: true });
+        U.dim(ctx, X0, cx, floor + 40, `Δx车 = ${F(Xc, 3)} m`, '#8b6234');
+      },
+      info(P) {
+        const th0 = P.a * Math.PI / 180, D = 2 * P.l * Math.sin(th0), d = P.m * D / (P.M + P.m);
+        return `球释放时与车相对静止，摆到另一侧最高点时又与车相对静止（总动量为零）。球相对车的水平位移 D = 2l·sinθ₀ = ${F(D, 3)} m，<br>
+        小车位移 = <b>m·D/(M+m) = ${F(d, 3)} m</b>（方向与球相反）。注意：摆球除重力外还受绳的拉力，但这些对“小车+球”系统是内力，水平方向动量仍守恒。`;
+      }
+    }
+  ];
+
+  let cur = models[0], P = {};
+  const bar = U.$('#eqBar');
+  const btns = {};
+  models.forEach((m, i) => {
+    const b = U.h('button', null, `<span class="no">${i + 1}</span>${m.name}`);
+    b.onclick = () => select(m.id);
+    bar.appendChild(b); btns[m.id] = b;
+  });
+  side.innerHTML = '<h3>参数</h3><div id="eqParams"></div><div class="derive" id="eqDerive"></div>';
+  const pHost = U.$('#eqParams'), dHost = U.$('#eqDerive');
+
+  function draw() { bg(); cur.draw(P, play.u); }
+  function refresh() {
+    dHost.innerHTML = `<h4>用质心 / 动量守恒求解</h4><p>${cur.info(P)}</p>
+      <p class="tip">结论与运动快慢、路径形状、中途是否停顿都无关 —— 只要系统在该方向合外力为零、初速为零。动画中的运动快慢只是示意。</p>`;
+    mapBox.innerHTML = '<b>与人船模型的对应：</b>' + cur.map;
+    draw();
+  }
+  function select(id, vals) {
+    cur = models.find(m => m.id === id);
+    for (const k in btns) btns[k].classList.toggle('on', k === id);
+    P = {}; pHost.innerHTML = '';
+    cur.params.forEach(pr => {
+      P[pr.k] = vals && vals[pr.k] != null ? vals[pr.k] : pr.v;
+      U.slider(pHost, { label: pr.label, min: pr.min, max: pr.max, step: pr.step, value: P[pr.k], unit: pr.unit, onInput: v => { P[pr.k] = v; play.set(0); refresh(); } });
+    });
+    play.set(0); refresh();
+  }
+  play.onChange = draw;
+  U.loop(c, dt => play.tick(dt));
+  select('trough');
+  window.Equiv = { select: (id, vals) => { select(id, vals); play.restart(); } };
+})();
+
+</script>
+<script>
+/* 质心的确定：质点系合并法 / 规则均匀物体 / 悬挂法 / 非均匀杆（支点法） */
+(function () {
+  'use strict';
+  const host = U.$('#findHost');
+  host.innerHTML = '<div class="typebar" id="fdBar"></div><div id="fdBody"></div>';
+  const bar = U.$('#fdBar'), body = U.$('#fdBody');
+  const F = U.fmt;
+  const tabs = {};
+  const panes = {};
+  const names = [['pts', '质点系：加权平均 / 合并法'], ['shape', '均匀物体：对称、割补、积分'], ['hang', '悬挂法（实验方法）'], ['rod', '非均匀物体：密度不均']];
+  names.forEach(([k, t], i) => {
+    const b = U.h('button', null, `<span class="no">${i + 1}</span>${t}`);
+    b.onclick = () => show(k); bar.appendChild(b); tabs[k] = b;
+    const p = U.h('div', { class: 'pane' }); body.appendChild(p); panes[k] = p;
+  });
+  const redraws = {};
+  function show(k) {
+    for (const x in panes) { panes[x].style.display = x === k ? '' : 'none'; tabs[x].classList.toggle('on', x === k); }
+    redraws[k] && redraws[k]();
+  }
+
+  /* ============ 1. 质点系 ============ */
+  (function () {
+    const p = panes.pts;
+    p.innerHTML = '<div class="grid2 wide-left"><div class="card fig"></div><div class="card side0"></div></div>';
+    const fig = p.querySelector('.fig'), side = p.querySelector('.side0');
+    const c = U.canvas(fig, 900, 400), ctx = c.ctx;
+    const pts = [{ x: 3, y: 2, m: 2, col: '#2d5fa8' }, { x: 11, y: 6.2, m: 1, col: '#d0782b' }, { x: 16, y: 2.4, m: 3, col: '#2f8a4c' }];
+    let merge = 'none', drag = -1;
+    const sc = 44, ox = 36, oy = 372;
+    const W = (x, y) => [ox + x * sc, oy - y * sc];
+    const rad = m => 7 + 5 * Math.sqrt(m);
+    const comOf = arr => { const M = arr.reduce((s, q) => s + q.m, 0); return { m: M, x: arr.reduce((s, q) => s + q.m * q.x, 0) / M, y: arr.reduce((s, q) => s + q.m * q.y, 0) / M }; };
+    function draw() {
+      ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.w, c.h);
+      for (let x = 0; x <= 20; x++) { const [a, b] = W(x, 0), [, t] = W(x, 8.2); U.line(ctx, a, b, a, t, x % 5 ? '#ece8dd' : '#d9d3c2', 1); if (x % 2 === 0) U.text(ctx, x, a, b + 14, { size: 10, col: '#9a937e' }); }
+      for (let y = 0; y <= 8; y++) { const [a, b] = W(0, y), [e] = W(20.4, y); U.line(ctx, a, b, e, b, y % 5 ? '#ece8dd' : '#d9d3c2', 1); if (y % 2 === 0 && y) U.text(ctx, y, a - 10, b + 4, { size: 10, col: '#9a937e' }); }
+      const com = comOf(pts), [cx, cy] = W(com.x, com.y);
+      if (merge !== 'none') {
+        const pair = merge === '12' ? [0, 1] : merge === '23' ? [1, 2] : [0, 2], third = 3 - pair[0] - pair[1];
+        const g = comOf([pts[pair[0]], pts[pair[1]]]), [gx, gy] = W(g.x, g.y);
+        const A = W(pts[pair[0]].x, pts[pair[0]].y), B = W(pts[pair[1]].x, pts[pair[1]].y), Cc = W(pts[third].x, pts[third].y);
+        U.line(ctx, A[0], A[1], B[0], B[1], '#9aa3b5', 2, [6, 4]);
+        U.dot(ctx, gx, gy, 6, '#fff', '#7b52b5');
+        U.text(ctx, `G（质量 ${pts[pair[0]].m + pts[pair[1]].m}）`, gx, gy - 12, { size: 12, col: '#7b52b5', bold: true, halo: true });
+        U.line(ctx, gx, gy, Cc[0], Cc[1], '#7b52b5', 2, [6, 4]);
+      }
+      pts.forEach((q, i) => {
+        const [x, y] = W(q.x, q.y); U.dot(ctx, x, y, rad(q.m), q.col, '#fff');
+        U.text(ctx, `m${'₁₂₃'[i]}=${q.m}`, x, y - rad(q.m) - 6, { size: 13, col: q.col, bold: true, halo: true });
+        U.text(ctx, `(${F(q.x, 1)}, ${F(q.y, 1)})`, x, y + rad(q.m) + 14, { size: 11, col: '#6b7486' });
+      });
+      U.line(ctx, cx - 11, cy, cx + 11, cy, '#d0382b', 2.5); U.line(ctx, cx, cy - 11, cx, cy + 11, '#d0382b', 2.5);
+      U.dot(ctx, cx, cy, 5, '#d0382b', '#fff');
+      U.text(ctx, `质心 C (${F(com.x, 2)}, ${F(com.y, 2)})`, cx + 12, cy - 10, { size: 13, col: '#d0382b', bold: true, align: 'left', halo: true });
+      info();
+    }
+    const infoBox = U.h('div', { class: 'readout' }); fig.appendChild(infoBox);
+    function info() {
+      const com = comOf(pts), M = com.m;
+      infoBox.innerHTML = `x<sub>C</sub> = Σmx/Σm = (${pts.map(q => q.m + '×' + F(q.x, 1)).join(' + ')})/${M} = <b>${F(com.x, 3)}</b>　　y<sub>C</sub> = (${pts.map(q => q.m + '×' + F(q.y, 1)).join(' + ')})/${M} = <b>${F(com.y, 3)}</b>`;
+    }
+    side.innerHTML = '<h3>质点系的质心</h3><p>质心是质量分布的“加权平均位置”：<b>r<sub>C</sub> = Σ m<sub>i</sub> r<sub>i</sub> / Σ m<sub>i</sub></b>。拖动三个质点，观察质心如何移动；质量大的点“拉”质心更近。</p>';
+    pts.forEach((q, i) => U.slider(side, { label: `质量 m${'₁₂₃'[i]}`, min: 1, max: 8, step: 1, value: q.m, unit: 'kg', onInput: v => { q.m = v; draw(); } }));
+    side.appendChild(U.h('p', { class: 'mt' }, '<b>合并法</b>：任意先挑两个质点，把它们等效成位于其质心、质量为二者之和的一个质点，再与第三个质点合并，结果相同。'));
+    U.seg(side, [['none', '不显示'], ['12', '先合并 1、2'], ['23', '先合并 2、3'], ['13', '先合并 1、3']], merge, k => { merge = k; draw(); });
+    side.appendChild(U.h('p', { class: 'tip' }, '每一次合并都满足“<b>m<sub>a</sub>·r<sub>a</sub> = m<sub>b</sub>·r<sub>b</sub></b>”（r 为到质心的距离），即后文的杠杆规则。'));
+    c.cv.addEventListener('pointerdown', e => {
+      const [mx, my] = c.pos(e); let best = -1, bd = 1e9;
+      pts.forEach((q, i) => { const [x, y] = W(q.x, q.y), d = Math.hypot(mx - x, my - y); if (d < bd && d < rad(q.m) + 12) { bd = d; best = i; } });
+      if (best >= 0) { drag = best; c.cv.setPointerCapture(e.pointerId); }
+    });
+    c.cv.addEventListener('pointermove', e => {
+      if (drag < 0) return; const [mx, my] = c.pos(e);
+      pts[drag].x = U.clamp((mx - ox) / sc, 0.3, 20); pts[drag].y = U.clamp((oy - my) / sc, 0.3, 8); draw();
+    });
+    c.cv.addEventListener('pointerup', () => { drag = -1; });
+    redraws.pts = draw; draw();
+  })();
+
+  /* ============ 2. 规则均匀物体 ============ */
+  (function () {
+    const p = panes.shape;
+    p.innerHTML = '<div class="grid2 wide-left"><div class="card fig"></div><div class="card side0"></div></div>';
+    const fig = p.querySelector('.fig'), side = p.querySelector('.side0');
+    const c = U.canvas(fig, 900, 400), ctx = c.ctx;
+    const infoBox = U.h('div', { class: 'readout' }); fig.appendChild(infoBox);
+    let cur = 'rect';
+    let tri = [[300, 330], [620, 350], [430, 90]], drag = -1;
+    const SH = {
+      rect: { name: '矩形板（对称法）', s: [['宽', 120, 520, 10, 360], ['高', 60, 300, 10, 200]] },
+      tri: { name: '三角形板（中线交点）', s: [] },
+      semi: { name: '半圆盘', s: [['半径 R', 60, 190, 5, 150]] },
+      L: { name: 'L 形板（分割法）', s: [['臂宽 t', 30, 100, 5, 60], ['水平臂长 W', 200, 420, 10, 300]] },
+      hole: { name: '带圆孔的圆盘（割补法）', s: [['孔半径 r', 20, 90, 5, 55], ['孔心偏离 d', 0, 140, 5, 80]] },
+      arc: { name: '半圆环线', s: [['半径 R', 60, 190, 5, 140]] },
+      ring: { name: '圆环', s: [['半径 R', 60, 190, 5, 140]] }
+    };
+    const val = [0, 0];
+    const typ = U.h('div', { class: 'typebar sm' }); side.appendChild(typ);
+    const tb = {};
+    Object.keys(SH).forEach(k => { const b = U.h('button', null, SH[k].name); b.onclick = () => pick(k); typ.appendChild(b); tb[k] = b; });
+    const sHost = U.h('div'); side.appendChild(sHost);
+    const exp = U.h('div', { class: 'derive' }); side.appendChild(exp);
+    const sls = [];
+    function pick(k) {
+      cur = k; for (const x in tb) tb[x].classList.toggle('on', x === k);
+      sHost.innerHTML = ''; sls.length = 0;
+      SH[k].s.forEach((o, i) => { val[i] = o[4]; sls.push(U.slider(sHost, { label: o[0], min: o[1], max: o[2], step: o[3], value: o[4], fmt: v => v + ' px', onInput: v => { val[i] = v; draw(); } })); });
+      draw();
+    }
+    const mark = (x, y, txt, col) => { col = col || '#d0382b'; U.line(ctx, x - 11, y, x + 11, y, col, 2.5); U.line(ctx, x, y - 11, x, y + 11, col, 2.5); U.dot(ctx, x, y, 5, col, '#fff'); if (txt) U.text(ctx, txt, x + 12, y - 10, { size: 13, col, bold: true, align: 'left', halo: true }); };
+    function draw() {
+      ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.w, c.h);
+      const cx = 450, cy = 200; let note = '', formula = '';
+      ctx.fillStyle = '#cfe0f3'; ctx.strokeStyle = '#2d5fa8'; ctx.lineWidth = 2;
+      if (cur === 'rect') {
+        const w = val[0], h = val[1];
+        ctx.fillRect(cx - w / 2, cy - h / 2, w, h); ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
+        U.line(ctx, cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, '#7b52b5', 1.5, [6, 4]); U.line(ctx, cx + w / 2, cy - h / 2, cx - w / 2, cy + h / 2, '#7b52b5', 1.5, [6, 4]);
+        U.line(ctx, cx, cy - h / 2, cx, cy + h / 2, '#2f8a4c', 1.5, [3, 4]); U.line(ctx, cx - w / 2, cy, cx + w / 2, cy, '#2f8a4c', 1.5, [3, 4]);
+        mark(cx, cy, '质心');
+        note = '<b>对称法</b>：质量均匀、形状有对称中心 / 对称轴时，质心在对称中心或对称轴上；矩形的质心就是两条对角线（也是两条对称轴）的交点。';
+        formula = '质心在几何中心，距任一边为边长的一半。';
+      } else if (cur === 'tri') {
+        ctx.beginPath(); tri.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const g = [(tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][1] + tri[1][1] + tri[2][1]) / 3];
+        for (let i = 0; i < 3; i++) { const a = tri[(i + 1) % 3], b = tri[(i + 2) % 3]; U.line(ctx, tri[i][0], tri[i][1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, '#7b52b5', 1.5, [6, 4]); }
+        tri.forEach(q => U.dot(ctx, q[0], q[1], 7, '#fff', '#2d5fa8'));
+        mark(g[0], g[1], '质心');
+        note = '<b>分割法</b>：把三角形板看成许多平行于底边的细条，每个细条的质心在其中点，所有中点连成中线，所以质心在中线上；三条中线的交点即质心，它把每条中线分成 2∶1。<br><span class="muted">（拖动三个顶点验证）</span>';
+        formula = `质心坐标 = 三个顶点坐标的平均：(${F(g[0], 0)}, ${F(g[1], 0)})；到底边的距离 = 高 / 3。`;
+      } else if (cur === 'semi') {
+        const R = val[0], ccx = cx, ccy = cy + 60;
+        ctx.beginPath(); ctx.arc(ccx, ccy, R, Math.PI, 0, false); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const yc = ccy - 4 * R / (3 * Math.PI);
+        U.line(ctx, ccx, ccy, ccx, yc, '#2f8a4c', 2); U.text(ctx, `4R/3π = ${F(4 * R / (3 * Math.PI), 1)} px ≈ 0.424R`, ccx + 40, (ccy + yc) / 2 + 4, { size: 12, col: '#2f8a4c', bold: true, align: 'left' });
+        mark(ccx, yc, '质心'); U.dot(ctx, ccx, ccy, 3, '#333');
+        note = '<b>积分法</b>：对半圆盘按质量元求加权平均，得到质心距直径边 <b>4R/(3π)</b>。高中只需记住结论或了解“可以用积分求”。';
+        formula = 'y<sub>C</sub> = ∫y dm / ∫dm = 4R/(3π) ≈ 0.424R（半圆盘）。';
+      } else if (cur === 'L') {
+        const t = val[0], Wd = val[1], Ht = 260, x0 = cx - Wd / 2, y0 = cy + Ht / 2 - 20;
+        // 竖直臂 x:[0,t], y:[0,Ht]；水平臂 x:[t,Wd], y:[0,t]
+        const r1 = { x: 0, y: 0, w: t, h: Ht }, r2 = { x: t, y: 0, w: Wd - t, h: t };
+        const R = r => ({ x: x0 + r.x, y: y0 - r.y - r.h, w: r.w, h: r.h });
+        const A1 = r1.w * r1.h, A2 = r2.w * r2.h;
+        const c1 = [r1.x + r1.w / 2, r1.y + r1.h / 2], c2 = [r2.x + r2.w / 2, r2.y + r2.h / 2];
+        const gx = (A1 * c1[0] + A2 * c2[0]) / (A1 + A2), gy = (A1 * c1[1] + A2 * c2[1]) / (A1 + A2);
+        [[r1, '#cfe0f3'], [r2, '#f7dcc0']].forEach(([r, col]) => { const q = R(r); ctx.fillStyle = col; ctx.fillRect(q.x, q.y, q.w, q.h); ctx.strokeStyle = '#55607a'; ctx.strokeRect(q.x, q.y, q.w, q.h); });
+        const p1 = [x0 + c1[0], y0 - c1[1]], p2 = [x0 + c2[0], y0 - c2[1]], pg = [x0 + gx, y0 - gy];
+        U.line(ctx, p1[0], p1[1], p2[0], p2[1], '#7b52b5', 1.5, [6, 4]);
+        mark(p1[0], p1[1], '', '#2d5fa8'); mark(p2[0], p2[1], '', '#d0782b'); mark(pg[0], pg[1], '质心');
+        U.text(ctx, `A₁=${A1}`, p1[0] - 14, p1[1], { size: 12, col: '#2d5fa8', bold: true, align: 'right' }); U.text(ctx, `A₂=${A2}`, p2[0], p2[1] + 22, { size: 12, col: '#d0782b', bold: true });
+        note = '<b>分割法</b>：把 L 形板分成两个矩形，各自质心在几何中心；整体质心是两个“质点”（质量 ∝ 面积）的加权平均，落在两质心连线上，且 <b>A₁·r₁ = A₂·r₂</b>。';
+        formula = `x<sub>C</sub> = (A₁x₁ + A₂x₂)/(A₁+A₂) = ${F(gx, 1)} px，y<sub>C</sub> = ${F(gy, 1)} px（以 L 形左下角为原点）。`;
+      } else if (cur === 'hole') {
+        const R = 150, r = val[0], d = Math.min(val[1], R - r), ccx = cx - 20, ccy = cy;
+        ctx.beginPath(); ctx.arc(ccx, ccy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbfaf6'; ctx.beginPath(); ctx.arc(ccx + d, ccy, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#2d5fa8'; ctx.stroke();
+        const xg = -(r * r * d) / (R * R - r * r);
+        U.dot(ctx, ccx, ccy, 3, '#333'); mark(ccx + xg, ccy, '质心');
+        U.line(ctx, ccx, ccy + R + 14, ccx + xg, ccy + R + 14, '#d0382b', 2); U.text(ctx, `${F(xg, 1)} px`, ccx + xg / 2, ccy + R + 30, { size: 12, col: '#d0382b', bold: true });
+        note = '<b>割补法（负质量法）</b>：把挖去的小圆补回去，则完整圆盘的质心在圆心O。完整盘 = 带孔盘 + 补上的圆盘，补上的圆盘视为质量 +r²（面积比例），带孔盘的质心满足 (R²−r²)·x + r²·d = 0。';
+        formula = `x<sub>C</sub> = −r²d/(R²−r²) = −${r}²×${F(d, 0)}/(${R}²−${r}²) = ${F(xg, 2)} px（偏向孔的反方向）。`;
+      } else if (cur === 'arc') {
+        const R = val[0], ccx = cx, ccy = cy + 80;
+        ctx.strokeStyle = '#2d5fa8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(ccx, ccy, R, Math.PI, 0, false); ctx.stroke();
+        const yc = ccy - 2 * R / Math.PI;
+        U.line(ctx, ccx - R - 20, ccy, ccx + R + 20, ccy, '#9aa3b5', 1.2, [5, 4]); mark(ccx, yc, '质心（不在物体上！）');
+        note = '<b>质心不一定在物体上</b>：质量分布决定质心位置。半圆形细线的质心落在圆心与弧顶之间的“空处”，距圆心 2R/π。';
+        formula = `y<sub>C</sub> = 2R/π = ${F(2 * R / Math.PI, 1)} px ≈ 0.637R。`;
+      } else {
+        const R = val[0];
+        ctx.strokeStyle = '#2d5fa8'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        mark(cx, cy, '质心（圆心，在环的空处）');
+        note = '<b>对称法</b>：圆环关于圆心对称，质心在圆心 —— 圆环上并没有物质。';
+        formula = '质心在圆心，不在物体上。';
+      }
+      exp.innerHTML = `<p>${note}</p>`;
+      infoBox.innerHTML = formula;
+    }
+    c.cv.addEventListener('pointerdown', e => {
+      if (cur !== 'tri') return; const [x, y] = c.pos(e);
+      let b = -1, bd = 1e9; tri.forEach((q, i) => { const d = Math.hypot(x - q[0], y - q[1]); if (d < bd && d < 24) { bd = d; b = i; } });
+      if (b >= 0) { drag = b; c.cv.setPointerCapture(e.pointerId); }
+    });
+    c.cv.addEventListener('pointermove', e => { if (drag < 0) return; const [x, y] = c.pos(e); tri[drag] = [U.clamp(x, 20, 880), U.clamp(y, 20, 380)]; draw(); });
+    c.cv.addEventListener('pointerup', () => { drag = -1; });
+    redraws.shape = () => draw();
+    pick('rect');
+  })();
+
+  /* ============ 3. 悬挂法 ============ */
+  (function () {
+    const p = panes.hang;
+    p.innerHTML = '<div class="grid2 wide-left"><div class="card fig"></div><div class="card side0"></div></div>';
+    const fig = p.querySelector('.fig'), side = p.querySelector('.side0');
+    const c = U.canvas(fig, 900, 520), ctx = c.ctx;
+    const poly = [[0, 55], [70, 5], [160, 22], [240, 0], [285, 70], [215, 125], [250, 190], [160, 215], [100, 160], [35, 185], [8, 110]];
+    let A = 0, cx = 0, cy = 0;
+    for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], f = a[0] * b[1] - b[0] * a[1]; A += f; cx += (a[0] + b[0]) * f; cy += (a[1] + b[1]) * f; }
+    A /= 2; cx /= 6 * A; cy /= 6 * A;
+    const centroid = [cx, cy];
+    const anchor = [450, 245];
+    const S = { p: [140, 105], T: [450, 250], phi: 0, w: 0, hung: false, lines: [], still: 0, recorded: true, showTrue: false };
+    const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
+    const toWorld = q => { const r = rot([q[0] - S.p[0], q[1] - S.p[1]], S.phi); return [S.T[0] + r[0], S.T[1] + r[1]]; };
+    const toBody = w => { const r = rot([w[0] - S.T[0], w[1] - S.T[1]], -S.phi); return [r[0] + S.p[0], r[1] + S.p[1]]; };
+    const inPoly = q => { let ins = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > q[1]) !== (yj > q[1]) && q[0] < (xj - xi) * (q[1] - yi) / (yj - yi) + xi) ins = !ins; } return ins; };
+    const phiEq = () => { const r = [centroid[0] - S.p[0], centroid[1] - S.p[1]]; return Math.PI / 2 - Math.atan2(r[1], r[0]); };
+    function intersect() {
+      if (S.lines.length < 2) return null;
+      const [a, b] = S.lines.slice(-2), d = a.d[0] * b.d[1] - a.d[1] * b.d[0];
+      if (Math.abs(d) < 0.15) return null;
+      const w = [b.p[0] - a.p[0], b.p[1] - a.p[1]], t = (w[0] * b.d[1] - w[1] * b.d[0]) / d;
+      return [a.p[0] + a.d[0] * t, a.p[1] + a.d[1] * t];
+    }
+    function update(dt) {
+      if (!S.hung) return;
+      const eq = phiEq();
+      let dd = ((S.phi - eq + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      const n = 4;
+      for (let i = 0; i < n; i++) {
+        const h = dt / n; dd = ((S.phi - eq + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+        S.w += (-30 * Math.sin(dd) - 2.4 * S.w) * h; S.phi += S.w * h;
+      }
+      S.T[0] += (anchor[0] - S.T[0]) * Math.min(1, dt * 5); S.T[1] += (anchor[1] - S.T[1]) * Math.min(1, dt * 5);
+      dd = ((S.phi - eq + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      if (Math.abs(S.w) < 0.04 && Math.abs(dd) < 0.03) S.still += dt; else S.still = 0;
+      if (S.still > 0.5 && !S.recorded) {
+        const r = [centroid[0] - S.p[0], centroid[1] - S.p[1]], L = Math.hypot(r[0], r[1]) || 1;
+        S.lines.push({ p: S.p.slice(), d: [r[0] / L, r[1] / L] }); S.recorded = true; status();
+      }
+    }
+    function draw() {
+      ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.w, c.h);
+      // 铅垂线
+      if (S.hung) {
+        U.line(ctx, S.T[0], S.T[1], S.T[0], c.h - 8, '#2d5fa8', 1.4, [7, 5]);
+        U.dot(ctx, S.T[0], c.h - 14, 6, '#2d5fa8');
+        U.text(ctx, '铅垂线', S.T[0] + 10, c.h - 24, { size: 12, col: '#2d5fa8', align: 'left' });
+      }
+      const wp = poly.map(toWorld);
+      ctx.beginPath(); wp.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath();
+      ctx.fillStyle = 'rgba(207,224,243,.95)'; ctx.fill(); ctx.strokeStyle = '#2d5fa8'; ctx.lineWidth = 2; ctx.stroke();
+      // 板上已画的线（在板坐标内，裁剪到板内）
+      ctx.save(); ctx.beginPath(); wp.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.clip();
+      S.lines.forEach((l, i) => {
+        const a = toWorld([l.p[0] - l.d[0] * 600, l.p[1] - l.d[1] * 600]), b = toWorld([l.p[0] + l.d[0] * 600, l.p[1] + l.d[1] * 600]);
+        U.line(ctx, a[0], a[1], b[0], b[1], i % 2 ? '#d0782b' : '#7b52b5', 2);
+      });
+      ctx.restore();
+      const g = intersect();
+      if (g) { const q = toWorld(g); U.dot(ctx, q[0], q[1], 6, '#d0382b', '#fff'); U.text(ctx, '质心（两线交点）', q[0] + 10, q[1] - 8, { size: 13, col: '#d0382b', bold: true, align: 'left', halo: true }); }
+      if (S.showTrue) { const q = toWorld(centroid); U.line(ctx, q[0] - 9, q[1], q[0] + 9, q[1], '#2f8a4c', 2); U.line(ctx, q[0], q[1] - 9, q[0], q[1] + 9, '#2f8a4c', 2); U.text(ctx, '理论质心', q[0] + 10, q[1] + 16, { size: 12, col: '#2f8a4c', bold: true, align: 'left', halo: true }); }
+      if (S.hung) { const pw = toWorld(S.p); U.dot(ctx, pw[0], pw[1], 5, '#333', '#fff'); }
+      if (!S.hung) U.text(ctx, '点击薄板上的任意一点，用针把它挂起来', 450, 500, { size: 14, col: '#6b7486' });
+    }
+    function status() {
+      const n = S.lines.length;
+      msg.innerHTML = n === 0 ? (S.hung ? '板正在摆动，静止后沿铅垂线在板上画线…' : '第 1 步：点击板上某点悬挂。')
+        : n === 1 ? '已画出第 1 条线：质心在这条线上。<b>第 2 步：</b>点击板上另一个点（尽量离第一点远、方向不同）再次悬挂。'
+          : `已画出 ${n} 条线：它们的交点就是质心 ✔。可继续悬挂第三个点来验证三线共点，或点击“显示理论质心”对比。`;
+    }
+    side.innerHTML = '<h3>悬挂法：测不规则薄板的质心</h3><p>薄板被悬挂后处于平衡时，<b>重力的作用线必过悬点</b>（二力平衡：拉力与重力共线），也就是质心一定在过悬点的铅垂线上。换一个悬点再做一次，两条线的交点就是质心。</p>';
+    const msg = U.h('div', { class: 'readout' }); side.appendChild(msg);
+    const row = U.h('div', { class: 'opts' }); side.appendChild(row);
+    U.btn(row, '清除重来', () => { Object.assign(S, { hung: false, p: [140, 105], T: [450, 250], phi: 0, w: 0, lines: [], still: 0, recorded: true }); S.showTrue = false; chk.querySelector('input').checked = false; status(); }, 'ghost');
+    const chk = U.check(row, '显示理论质心（积分计算）', false, v => { S.showTrue = v; });
+    side.appendChild(U.h('p', { class: 'tip' }, '为什么：悬点处的拉力 T 与重力 mg 要合力矩为零 ⟹ 二者在同一直线上 ⟹ 质心（重力的等效作用点）在悬点正下方。'));
+    c.cv.addEventListener('pointerdown', e => {
+      const w = c.pos(e), q = toBody(w);
+      if (!inPoly(q)) return;
+      S.p = q; S.T = w; S.hung = true; S.recorded = false; S.still = 0; S.w += 0.8; status();
+    });
+    U.loop(c, dt => { update(dt); draw(); });
+    redraws.hang = () => { draw(); };
+    status();
+  })();
+
+  /* ============ 4. 非均匀杆 ============ */
+  (function () {
+    const p = panes.rod;
+    p.innerHTML = '<div class="grid2 wide-left"><div class="card fig"></div><div class="card side0"></div></div>';
+    const fig = p.querySelector('.fig'), side = p.querySelector('.side0');
+    const c = U.canvas(fig, 900, 400), ctx = c.ctx;
+    const infoBox = U.h('div', { class: 'readout' }); fig.appendChild(infoBox);
+    const L = 1; let k = 0.8, xp = 0.5, th = 0, dragging = false;
+    const x0 = 90, wpx = 720, yr = 190, N = 90;
+    const dens = s => 1 + k * s;
+    const xc = () => (3 + 2 * k) / (3 * (2 + k));
+    function draw() {
+      ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.w, c.h);
+      // 密度曲线
+      const gy = 372, gh = 70;
+      U.line(ctx, x0, gy, x0 + wpx, gy, '#9a937e', 1);
+      ctx.beginPath(); ctx.moveTo(x0, gy);
+      for (let i = 0; i <= 60; i++) { const s = i / 60; ctx.lineTo(x0 + s * wpx, gy - dens(s) / 2 * gh * 0.9); }
+      ctx.lineTo(x0 + wpx, gy); ctx.closePath(); ctx.fillStyle = 'rgba(45,95,168,.18)'; ctx.fill();
+      ctx.beginPath(); for (let i = 0; i <= 60; i++) { const s = i / 60, y = gy - dens(s) / 2 * gh * 0.9; i ? ctx.lineTo(x0 + s * wpx, y) : ctx.moveTo(x0 + s * wpx, y); } ctx.strokeStyle = '#2d5fa8'; ctx.lineWidth = 2; ctx.stroke();
+      U.text(ctx, '线密度 λ(x) = λ₀(1 + k·x/L)', x0 + 6, gy - gh - 2, { size: 12, col: '#2d5fa8', align: 'left' });
+      // 杆（绕支点旋转）
+      const px = x0 + xp * wpx;
+      ctx.save(); ctx.translate(px, yr); ctx.rotate(th); ctx.translate(-px, -yr);
+      const bw = wpx / N;
+      for (let i = 0; i < N; i++) {
+        const s = (i + 0.5) / N, dmin = Math.min(dens(0), dens(1)), dmax = Math.max(dens(0), dens(1));
+        const tt = dmax - dmin < 1e-6 ? 0.5 : (dens(s) - dmin) / (dmax - dmin);
+        const g = Math.round(215 - 140 * tt);
+        ctx.fillStyle = `rgb(${g},${Math.round(g * 0.82)},${Math.round(g * 0.6)})`;
+        ctx.fillRect(x0 + i * bw, yr - 14, bw + 0.6, 28);
+      }
+      ctx.strokeStyle = '#4a3b27'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, yr - 14, wpx, 28);
+      const cxp = x0 + xc() * wpx;
+      U.line(ctx, cxp, yr - 24, cxp, yr + 36, '#d0382b', 2, [4, 3]); U.dot(ctx, cxp, yr, 6, '#d0382b', '#fff');
+      U.arrow(ctx, cxp, yr + 6, cxp, yr + 88, '#d0382b', 3, 11); U.text(ctx, '重力（作用在质心）', cxp + 8, yr + 100, { size: 12, col: '#d0382b', bold: true, align: 'left', halo: true });
+      ctx.restore();
+      // 支点
+      ctx.fillStyle = '#6b7486'; ctx.beginPath(); ctx.moveTo(px, yr + 16); ctx.lineTo(px - 22, yr + 68); ctx.lineTo(px + 22, yr + 68); ctx.closePath(); ctx.fill();
+      U.text(ctx, '支点（可拖动）', px, yr + 86, { size: 12, col: '#6b7486', bold: true });
+      U.text(ctx, '密度大（深）', x0 + (k > 0 ? wpx : 0) + (k > 0 ? -4 : 4), yr - 28, { size: 11, col: '#6a5230', align: k > 0 ? 'right' : 'left' });
+      // 力矩计算
+      const torque = (() => { let tl = 0, tr = 0; const n = 400; for (let i = 0; i < n; i++) { const s = (i + 0.5) / n, m = dens(s) / n, d = s - xp; if (d < 0) tl += m * -d; else tr += m * d; } return [tl, tr]; })();
+      const bal = Math.abs(xc() - xp) < 0.012;
+      infoBox.innerHTML = `质心 x<sub>C</sub> = ∫xλdx / ∫λdx = <b>${F(xc(), 3)}L</b>　　支点 x<sub>p</sub> = ${F(xp, 3)}L<br>支点左侧重力矩 ${F(torque[0], 3)}　右侧重力矩 ${F(torque[1], 3)}　→ ${bal ? '<span class="ok">基本平衡：支点在质心上 ✔</span>' : (torque[1] > torque[0] ? '右端下沉' : '左端下沉')}`;
+    }
+    function step(dt) {
+      const target = U.clamp((xc() - xp) * 4, -0.32, 0.32);
+      th += (target - th) * Math.min(1, dt * 6); draw();
+    }
+    side.innerHTML = '<h3>密度不均匀的杆</h3><p>密度不均匀时，几何中心不再是质心。把杆分成许多小段，每段当作质点，再做加权平均：<b>x<sub>C</sub> = Σm<sub>i</sub>x<sub>i</sub> / Σm<sub>i</sub></b>（段无限小时就是积分）。</p><p>拖动三角支点：只有支点恰好在质心下方时，杆才能水平平衡。</p>';
+    U.slider(side, { label: '密度梯度 k', min: -0.9, max: 0.9, step: 0.05, value: k, fmt: v => F(v, 2), onInput: v => { k = v; } });
+    side.appendChild(U.h('p', { class: 'tip' }, 'k>0：右端密度更大，质心右移；k<0 左移；k=0 为均匀杆，质心在中点。<br>线密度 λ = λ₀(1+kx/L) 时，x<sub>C</sub> = (3+2k)L / [3(2+k)]。'));
+    const press = e => { const [mx] = c.pos(e); xp = U.clamp((mx - x0) / wpx, 0.02, 0.98); dragging = true; c.cv.setPointerCapture(e.pointerId); };
+    c.cv.addEventListener('pointerdown', press);
+    c.cv.addEventListener('pointermove', e => { if (dragging) { const [mx] = c.pos(e); xp = U.clamp((mx - x0) / wpx, 0.02, 0.98); } });
+    c.cv.addEventListener('pointerup', () => { dragging = false; });
+    U.loop(c, step);
+    redraws.rod = draw;
+  })();
+
+  show('pts');
+})();
+
+</script>
+<script>
+/* 质心是力的作用点：重力的等效作用点；任意作用点的力使质心加速度都是 F/M */
+(function () {
+  'use strict';
+  const host = U.$('#forceHost');
+  host.innerHTML = '<div class="typebar" id="fcBar"></div><div id="fcBody"></div>';
+  const bar = U.$('#fcBar'), body = U.$('#fcBody'), F = U.fmt;
+  const tabs = {}, panes = {}, redraws = {};
+  [['grav', '重力：分散的力 → 作用于质心的合力'], ['push', '外力作用点：质心加速度与作用点无关']].forEach(([k, t], i) => {
+    const b = U.h('button', null, `<span class="no">${i + 1}</span>${t}`); b.onclick = () => show(k); bar.appendChild(b); tabs[k] = b;
+    const p = U.h('div', { class: 'pane' }); body.appendChild(p); panes[k] = p;
+  });
+  function show(k) { for (const x in panes) { panes[x].style.display = x === k ? '' : 'none'; tabs[x].classList.toggle('on', x === k); } redraws[k] && redraws[k](); }
+
+  /* ============ A. 重力的等效作用点 ============ */
+  (function () {
+    const p = panes.grav;
+    p.innerHTML = '<div class="grid2 wide-left"><div class="card fig"></div><div class="card side0"></div></div>';
+    const fig = p.querySelector('.fig'), side = p.querySelector('.side0');
+    const c = U.canvas(fig, 900, 400), ctx = c.ctx;
+    const infoBox = U.h('div', { class: 'readout' }); fig.appendChild(infoBox);
+    const parts = [{ x: 0.5, m: 1 }, { x: 1.6, m: 3 }, { x: 2.5, m: 1 }, { x: 3.7, m: 2 }, { x: 5.0, m: 4 }, { x: 6.2, m: 1 }, { x: 7.2, m: 2 }];
+    const g = 10, x0 = 80, sc = 90, yb = 170;
+    let blend = 0, xp = 4.0, th = 0, drag = -1, dragPivot = false;
+    const comX = () => parts.reduce((s, q) => s + q.m * q.x, 0) / parts.reduce((s, q) => s + q.m, 0);
+    function draw() {
+      ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.w, c.h);
+      const M = parts.reduce((s, q) => s + q.m, 0), xc = comX(), px = x0 + xp * sc;
+      ctx.save(); ctx.translate(px, yb); ctx.rotate(th); ctx.translate(-px, -yb);
+      // 杆
+      ctx.fillStyle = '#d9cdb2'; ctx.fillRect(x0 - 10, yb - 7, 8.0 * sc + 20, 14); ctx.strokeStyle = '#8a7f66'; ctx.lineWidth = 1.5; ctx.strokeRect(x0 - 10, yb - 7, 8.0 * sc + 20, 14);
+      // 质点 + 箭头
+      parts.forEach(q => {
+        const x = x0 + q.x * sc;
+        U.dot(ctx, x, yb, 6 + 3 * Math.sqrt(q.m), '#6a7aa3', '#fff'); U.text(ctx, q.m + 'kg', x, yb - 10 - 3 * Math.sqrt(q.m), { size: 11, col: '#445', bold: true });
+        const len = q.m * 12, ax = U.lerp(x, x0 + xc * sc, blend);
+        const stackBase = 0; // 合并时从同一点出发，叠加长度以体现合力
+        U.arrow(ctx, ax, yb + 12, ax, yb + 12 + len * (1 - blend) + 0.001, 'rgba(208,56,43,' + (0.85 - 0.6 * blend) + ')', 2.2, 8);
+      });
+      // 合力箭头
+      if (blend > 0.02) {
+        const x = x0 + xc * sc;
+        U.arrow(ctx, x, yb + 12, x, yb + 12 + M * 12 * blend, 'rgba(208,56,43,' + (0.3 + 0.7 * blend) + ')', 2 + 4 * blend, 13);
+        U.dot(ctx, x, yb, 5, '#d0382b', '#fff');
+        U.text(ctx, `合力 Mg = ${M * g} N，作用点 = 质心`, x + 12, yb + 12 + M * 12 * blend + 14, { size: 13, col: '#d0382b', bold: true, align: 'left', halo: true });
+      }
+      ctx.restore();
+      // 支点
+      ctx.fillStyle = '#6b7486'; ctx.beginPath(); ctx.moveTo(px, yb + 8); ctx.lineTo(px - 18, yb + 56); ctx.lineTo(px + 18, yb + 56); ctx.closePath(); ctx.fill();
+      U.text(ctx, '支点（可拖）', px, yb + 74, { size: 12, col: '#6b7486', bold: true });
+      // 力矩
+      const tauSum = parts.reduce((s, q) => s + q.m * g * (q.x - xp), 0), tauRes = M * g * (xc - xp);
+      infoBox.innerHTML = `对支点的力矩（顺时针为正）：分散的各重力 Σm<sub>i</sub>g(x<sub>i</sub>−x<sub>p</sub>) = <b>${F(tauSum, 1)}</b> N·单位　　作用于质心的合力 Mg(x<sub>C</sub>−x<sub>p</sub>) = <b>${F(tauRes, 1)}</b>　（两者相等）<br>质心 x<sub>C</sub> = ${F(xc, 3)}　支点 x<sub>p</sub> = ${F(xp, 3)}${Math.abs(xc - xp) < 0.05 ? '　<span class="ok">支点在质心 → 平衡</span>' : ''}`;
+    }
+    side.innerHTML = '<h3>质心是重力的等效作用点</h3><p>物体每个质点都受重力 m<sub>i</sub>g。这些平行力的合力大小为 Mg，<b>作用点恰好在质心</b>：效果（对任何支点的力矩，以及对运动的影响）与“所有重力集中作用在质心”完全等效。</p>';
+    U.slider(side, { label: '分散 → 合成', min: 0, max: 1, step: 0.01, value: 0, fmt: v => v < 0.02 ? '分散' : v > 0.98 ? '合力' : Math.round(v * 100) + '%', onInput: v => { blend = v; } });
+    side.appendChild(U.h('p', null, '可以拖动每个质点（改变质量分布）和支点。'));
+    side.appendChild(U.h('p', { class: 'tip' }, '高中范围内重力加速度处处相同，质心与“重心”位置重合；若 g 随位置变化（巨大物体），重心与质心会略有不同。<br>质心还有一层更重要的意义：<b>无论各部分之间的内力如何，系统受到的合外力都等效作用在质心上，使质心获得 a = F合/M。</b>下一个演示展示这一点。'));
+    function pt(e) { const [mx, my] = c.pos(e); return [mx, my]; }
+    c.cv.addEventListener('pointerdown', e => {
+      const [mx, my] = pt(e); c.cv.setPointerCapture(e.pointerId);
+      drag = -1; dragPivot = false;
+      if (my > yb + 20 && Math.abs(mx - (x0 + xp * sc)) < 40) { dragPivot = true; return; }
+      parts.forEach((q, i) => { if (Math.abs(mx - (x0 + q.x * sc)) < 16 && Math.abs(my - yb) < 26) drag = i; });
+      if (drag < 0 && Math.abs(my - yb) < 60) dragPivot = true;
+    });
+    c.cv.addEventListener('pointermove', e => {
+      const [mx] = pt(e);
+      if (drag >= 0) parts[drag].x = U.clamp((mx - x0) / sc, 0, 8);
+      else if (dragPivot) xp = U.clamp((mx - x0) / sc, 0.1, 7.9);
+    });
+    c.cv.addEventListener('pointerup', () => { drag = -1; dragPivot = false; });
+    U.loop(c, dt => {
+      const xc = comX(), tgt = U.clamp((xc - xp) * 0.35, -0.3, 0.3);
+      th += (tgt - th) * Math.min(1, dt * 6); draw();
+    });
+    redraws.grav = draw;
+  })();
+
+  /* ============ B. 作用点与质心加速度 ============ */
+  (function () {
+    const p = panes.push;
+    p.innerHTML = '<div class="grid2 wide-left"><div class="card fig"></div><div class="card side0"></div></div>';
+    const fig = p.querySelector('.fig'), side = p.querySelector('.side0');
+    const c = U.canvas(fig, 900, 420), ctx = c.ctx;
+    const play = U.player(fig, { T: 4 });
+    const infoBox = U.h('div', { class: 'readout' }); fig.appendChild(infoBox);
+    const Q = { e: 1.0, F: 8, qx: 1.5, qy: 0, tau: 1.2 };     // e: 重块位置；qx,qy：作用点（相对几何中心，m）
+    const sc = 78, W0 = [450, 392];                             // 世界原点在屏幕上的位置（y 向上）
+    const TT = 4, dt = 0.01;
+    let parts, M, comOff, I, frames = [];
+    function setupBody() {
+      parts = [];
+      for (let i = 0; i < 9; i++) parts.push({ x: -2 + i * 0.5, y: 0, m: 1 });
+      parts.push({ x: Q.e, y: 0, m: 4 });
+      M = parts.reduce((s, q) => s + q.m, 0);
+      comOff = parts.reduce((s, q) => s + q.m * q.x, 0) / M;         // COM 相对几何中心
+      parts.forEach(q => { q.x -= comOff; });                         // 改为相对质心坐标
+      I = parts.reduce((s, q) => s + q.m * (q.x * q.x + q.y * q.y), 0);
+    }
+    function simulate() {
+      setupBody();
+      const q = [Q.qx - comOff, Q.qy];                                // 作用点（相对质心）
+      let x = 0, y = 0.8, vx = 0, vy = 0, th = 0, w = 0; frames = [];
+      for (let t = 0; t <= TT + 1e-9; t += dt) {
+        frames.push({ x, y, th, w, t });
+        const on = t < Q.tau, Fy = on ? Q.F : 0;
+        const qw = [q[0] * Math.cos(th) - q[1] * Math.sin(th), q[0] * Math.sin(th) + q[1] * Math.cos(th)];
+        const tz = qw[0] * Fy;                                        // 力沿 +y：τ = x·Fy
+        w += tz / I * dt; th += w * dt; vy += Fy / M * dt; y += vy * dt; x += vx * dt;
+      }
+    }
+    const S = (X, Y) => [W0[0] + X * sc, W0[1] - Y * sc];
+    function draw() {
+      ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.w, c.h);
+      const fi = Math.min(frames.length - 1, Math.round(play.u * TT / dt)), f = frames[fi];
+      // 网格（光滑水平桌面俯视）
+      for (let gx = -5; gx <= 5; gx++) { const [a] = S(gx, 0); U.line(ctx, a, 0, a, c.h, '#efebe0', 1); }
+      for (let gy = 0; gy <= 5; gy++) { const [, b] = S(0, gy); U.line(ctx, 0, b, c.w, b, '#efebe0', 1); U.text(ctx, gy + ' m', 14, b - 3, { size: 10, col: '#aaa', align: 'left' }); }
+      // 轨迹
+      ctx.beginPath(); frames.slice(0, fi + 1).forEach((q, i) => { const [a, b] = S(q.x, q.y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.strokeStyle = '#d0382b'; ctx.lineWidth = 2; ctx.stroke();
+      const qloc = [Q.qx - comOff, Q.qy];
+      ctx.beginPath(); frames.slice(0, fi + 1).forEach((q, i) => { const px = qloc[0] * Math.cos(q.th) - qloc[1] * Math.sin(q.th), py = qloc[0] * Math.sin(q.th) + qloc[1] * Math.cos(q.th); const [a, b] = S(q.x + px, q.y + py); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); });
+      ctx.strokeStyle = 'rgba(45,95,168,.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+      // 幽灵：不旋转的物体（质心与真实一致）
+      const body = (x, y, th, ghost) => {
+        const [cx, cy] = S(x, y);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-th);
+        const bx = -2.1 - comOff, by = -0.16, bw = 4.2, bh = 0.32;
+        ctx.beginPath(); ctx.rect(bx * sc, -(by + bh) * sc, bw * sc, bh * sc);
+        if (ghost) { ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(80,80,80,.45)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); }
+        else { ctx.fillStyle = '#d9cdb2'; ctx.fill(); ctx.strokeStyle = '#8a7f66'; ctx.lineWidth = 2; ctx.stroke(); }
+        if (!ghost) {
+          parts.forEach(q => { const rr = q.m > 1 ? 11 : 4; U.dot(ctx, q.x * sc, -q.y * sc, rr, q.m > 1 ? '#6a7aa3' : '#a8a08c', '#fff'); });
+          U.dot(ctx, 0, 0, 5, '#d0382b', '#fff');
+        } else U.dot(ctx, 0, 0, 3, 'rgba(208,56,43,.7)');
+        ctx.restore();
+      };
+      body(f.x, f.y, 0, true);
+      body(f.x, f.y, f.th, false);
+      // 作用点与力
+      const px = qloc[0] * Math.cos(f.th) - qloc[1] * Math.sin(f.th), py = qloc[0] * Math.sin(f.th) + qloc[1] * Math.cos(f.th);
+      const [qx, qy] = S(f.x + px, f.y + py);
+      U.dot(ctx, qx, qy, 6, '#2d5fa8', '#fff');
+      if (f.t < Q.tau) U.arrow(ctx, qx, qy, qx, qy - Q.F * 7.5, '#2d5fa8', 4, 13);
+      const [cx, cy] = S(f.x, f.y);
+      U.text(ctx, '质心 C', cx + 10, cy + 22, { size: 12, col: '#d0382b', bold: true, align: 'left', halo: true });
+      U.text(ctx, f.t < Q.tau ? `外力 F = ${Q.F} N 作用中…` : `外力已撤去（t=${F(Q.tau, 1)} s 后）：质心匀速，物体匀角速转动`, 14, 22, { size: 13, col: f.t < Q.tau ? '#2d5fa8' : '#6b7486', bold: true, align: 'left' });
+      const tauZ = (Q.qx - comOff) * Q.F, alpha = tauZ / I;
+      const vy = (frames[Math.min(frames.length - 1, fi + 1)].y - f.y) / dt;
+      infoBox.innerHTML = `质心加速度 a<sub>C</sub> = F/M = ${Q.F}/${M} = <b>${F(Q.F / M, 3)}</b> m/s²　<span class="muted">(与作用点无关)</span>　当前质心速度 v<sub>C</sub> = ${F(vy, 2)} m/s<br>作用点到质心的横向距离 d = ${F(Math.abs(Q.qx - comOff), 2)} m　力矩 τ = F·d = ${F(Math.abs(tauZ), 2)} N·m　角加速度 α = τ/I<sub>C</sub> = <b>${F(Math.abs(alpha), 3)}</b> rad/s²（I<sub>C</sub> = ${F(I, 1)} kg·m²）　当前转角 ${F(f.th * 180 / Math.PI, 0)}°`;
+    }
+    side.innerHTML = '<h3>外力作用点与质心运动</h3><p>光滑水平桌面（俯视图），一根带重块的不均匀杆。用<b>同样大小、同样方向</b>的外力 F 推杆 1.2 s，只改变<b>作用点</b>（点击杆上任意位置）。观察：杆是否转动不同，但<b>红色质心的运动完全一样</b>。</p>';
+    U.slider(side, { label: '推力 F', min: 4, max: 12, step: 1, value: Q.F, unit: 'N', onInput: v => { Q.F = v; reset(); } });
+    U.slider(side, { label: '重块位置', min: -2, max: 2, step: 0.5, value: Q.e, fmt: v => F(v, 1) + ' m', onInput: v => { Q.e = v; reset(); } });
+    const row = U.h('div', { class: 'opts' }); side.appendChild(row);
+    U.btn(row, '作用点放到质心', () => { Q.qx = comOff; Q.qy = 0; reset(); });
+    U.btn(row, '作用点放到杆端', () => { Q.qx = 2; Q.qy = 0; reset(); }, 'ghost');
+    side.appendChild(U.h('p', { class: 'mt' }, '<b>质心运动定理</b>：Σ F<sub>外</sub> = M·a<sub>C</sub>。<br>① 外力的作用点只影响<b>转动</b>（力矩 τ = F·d），不影响质心怎样运动；<br>② 把整个物体看成“质量集中在质心的质点”，外力都作用在这个质点上，就能求质心的运动。'));
+    side.appendChild(U.h('p', { class: 'tip' }, '虚线框是同一时刻“只平动不转动”的物体，其质心与真实物体质心重合 —— 质心走的路线就是质点在合外力作用下走的路线。'));
+    c.cv.addEventListener('pointerdown', e => {
+      const [mx, my] = c.pos(e); const f = frames[Math.min(frames.length - 1, Math.round(play.u * TT / dt))];
+      const [cx, cy] = S(f.x, f.y);
+      const dxs = (mx - cx) / sc, dys = -(my - cy) / sc;
+      const lx = dxs * Math.cos(f.th) + dys * Math.sin(f.th), ly = -dxs * Math.sin(f.th) + dys * Math.cos(f.th);   // 转回物体系（相对质心）
+      const gx = lx + comOff;
+      if (Math.abs(gx) <= 2.2 && Math.abs(ly) <= 0.5) { Q.qx = U.clamp(gx, -2, 2); Q.qy = 0; reset(); }
+    });
+    function reset() { simulate(); play.set(0); play.playing = false; draw(); setTimeout(() => play.restart(), 30); }
+    play.onChange = draw;
+    U.loop(c, dt2 => play.tick(dt2));
+    simulate(); draw();
+    redraws.push = () => draw();
+  })();
+
+  show('grav');
+})();
+
+</script>
+<script>
+/* 质心运动：内力不改变质心运动；外力决定质心加速度 */
+(function () {
+  'use strict';
+  const host = U.$('#motionHost');
+  host.innerHTML = '<div class="grid2 wide-left"><div class="card fig" id="mtFig"></div><div class="card" id="mtSide"></div></div>';
+  const fig = U.$('#mtFig'), side = U.$('#mtSide'), F = U.fmt;
+  const c = U.canvas(fig, 900, 420), ctx = c.ctx;
+  const TT = 5, DT = 1 / 120;
+  const play = U.player(fig, { T: TT });
+  const infoBox = U.h('div', { class: 'readout' }); fig.appendChild(infoBox);
+
+  const O = { inner: 'spring', ext: 'none', vx: 0, vy: 0, follow: false };
+  const masses = [1, 2, 3], cols = ['#2d5fa8', '#d0782b', '#2f8a4c'];
+  let fr = [];   // 帧：{p:[[x,y]*3], t}
+  const G = 3;   // 演示用重力加速度 m/s²
+  const FEXT = 6; // 恒力（作用在质点 1 上）
+
+  function simulate() {
+    const M = 6;
+    // 初始位置：三角形
+    let pos = O.inner === 'spring' ? [[0, 0], [2.2, 0.2], [0.9, 1.9]] : [[0.1, 0], [0.4, 0.05], [0.2, 0.3]];
+    // 相对质心的“内部”初速（总动量为零）
+    let base = O.inner === 'spring' ? [[-0.9, 1.4], [0.9, -0.2], [-0.2, -0.8]] : [[-4.2, -1.4], [1.3, 3.2], [1.0, -0.6]];
+    const bc = base.reduce((s, v, i) => [s[0] + masses[i] * v[0] / M, s[1] + masses[i] * v[1] / M], [0, 0]);
+    base = base.map(v => [v[0] - bc[0], v[1] - bc[1]]);
+    let vel = base.map(v => [v[0] + O.vx, v[1] + O.vy]);
+    const rest = [[0, 1], [1, 2], [0, 2]].map(([a, b]) => Math.hypot(pos[a][0] - pos[b][0], pos[a][1] - pos[b][1]));
+    const k = 24;
+    fr = [];
+    const accel = () => {
+      const a = pos.map(() => [0, 0]);
+      if (O.inner === 'spring') [[0, 1], [1, 2], [0, 2]].forEach(([i, j], n) => {
+        const dx = pos[j][0] - pos[i][0], dy = pos[j][1] - pos[i][1], d = Math.hypot(dx, dy) || 1e-9, f = k * (d - rest[n]);
+        a[i][0] += f * dx / d / masses[i]; a[i][1] += f * dy / d / masses[i]; a[j][0] -= f * dx / d / masses[j]; a[j][1] -= f * dy / d / masses[j];
+      });
+      if (O.ext === 'gravity') a.forEach(q => { q[1] -= G; });
+      if (O.ext === 'force') a[0][0] += FEXT / masses[0];
+      return a;
+    };
+    let a = accel();
+    for (let t = 0; t <= TT + 1e-9; t += DT) {
+      fr.push({ p: pos.map(q => q.slice()), t });
+      for (let i = 0; i < 3; i++) { pos[i][0] += vel[i][0] * DT + 0.5 * a[i][0] * DT * DT; pos[i][1] += vel[i][1] * DT + 0.5 * a[i][1] * DT * DT; }
+      const a2 = accel();
+      for (let i = 0; i < 3; i++) { vel[i][0] += 0.5 * (a[i][0] + a2[i][0]) * DT; vel[i][1] += 0.5 * (a[i][1] + a2[i][1]) * DT; }
+      a = a2;
+    }
+    fr.forEach(f => { f.c = [0, 1].map(d => f.p.reduce((s, q, i) => s + masses[i] * q[d], 0) / M); });
+    // 视图：按整个运动范围自适应
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    fr.forEach(f => {
+      const off = O.follow ? f.c : [0, 0];
+      f.p.concat([f.c]).forEach(q => { x0 = Math.min(x0, q[0] - off[0]); x1 = Math.max(x1, q[0] - off[0]); y0 = Math.min(y0, q[1] - off[1]); y1 = Math.max(y1, q[1] - off[1]); });
+    });
+    const pad = 1.2; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    const s = Math.min(60, (c.w - 60) / (x1 - x0), (c.h - 90) / (y1 - y0));
+    view = { s, ox: (c.w - s * (x1 - x0)) / 2 - s * x0, oy: (c.h - 40 + (c.h - 40 - 30 - s * (y1 - y0))) / 2 - 0 };
+    view.oy = 30 + (c.h - 70 - s * (y1 - y0)) / 2 + s * y1;
+  }
+  let view = { s: 40, ox: 100, oy: 300 };
+
+  function draw() {
+    ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.w, c.h);
+    const i = Math.min(fr.length - 1, Math.round(play.u * TT / DT)), f = fr[i];
+    const off = O.follow ? f.c : [0, 0];
+    const S = q => [view.ox + (q[0] - off[0]) * view.s, view.oy - (q[1] - off[1]) * view.s];
+    // 网格
+    const gs = view.s >= 30 ? 1 : 2;
+    for (let gx = Math.floor(-view.ox / view.s + off[0] - 1); gx < (c.w - view.ox) / view.s + off[0] + 1; gx += 1) { if (gx % gs) continue; const [a] = S([gx, 0]); U.line(ctx, a, 0, a, c.h, '#efebe0', 1); }
+    for (let gy = Math.floor((view.oy - c.h) / view.s + off[1] - 1); gy < view.oy / view.s + off[1] + 1; gy += 1) { if (gy % gs) continue; const [, b] = S([0, gy]); U.line(ctx, 0, b, c.w, b, '#efebe0', 1); }
+    // 轨迹
+    const trail = (idx, col, w, dash) => {
+      ctx.beginPath(); for (let n = 0; n <= i; n += 3) { const q = idx < 0 ? fr[n].c : fr[n].p[idx]; const sq = S([q[0] + 0, q[1] + 0]); const o2 = O.follow ? [fr[n].c[0] - f.c[0], fr[n].c[1] - f.c[1]] : [0, 0]; const pt = [view.ox + (q[0] - (O.follow ? fr[n].c[0] : 0)) * view.s, view.oy - (q[1] - (O.follow ? fr[n].c[1] : 0)) * view.s]; n ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]); }
+      ctx.strokeStyle = col; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.stroke(); ctx.setLineDash([]);
+    };
+    [0, 1, 2].forEach(k => trail(k, cols[k] + '88', 1.4, [3, 3]));
+    trail(-1, '#d0382b', 3);
+    // 弹簧 / 连线
+    if (O.inner === 'spring') [[0, 1], [1, 2], [0, 2]].forEach(([a, b]) => { const A = S(f.p[a]), B = S(f.p[b]); U.line(ctx, A[0], A[1], B[0], B[1], 'rgba(120,120,140,.55)', 2); });
+    f.p.forEach((q, k) => { const [x, y] = S(q); U.dot(ctx, x, y, 7 + 4 * Math.sqrt(masses[k]), cols[k], '#fff'); U.text(ctx, masses[k] + 'kg', x, y + 4, { size: 11, col: '#fff', bold: true }); });
+    // 外力箭头
+    if (O.ext === 'force') { const [x, y] = S(f.p[0]); U.arrow(ctx, x - 7 - 40, y, x - 9, y, '#222', 3.5, 12); U.text(ctx, `F = ${FEXT} N`, x - 50, y - 12, { size: 12, col: '#222', bold: true }); }
+    if (O.ext === 'gravity') f.p.forEach((q, k) => { const [x, y] = S(q); U.arrow(ctx, x, y + 14 + 4 * Math.sqrt(masses[k]), x, y + 14 + 4 * Math.sqrt(masses[k]) + masses[k] * 8, '#222', 2, 8); });
+    // 质心
+    const [cx, cy] = S(f.c); U.line(ctx, cx - 11, cy, cx + 11, cy, '#d0382b', 2.5); U.line(ctx, cx, cy - 11, cx, cy + 11, '#d0382b', 2.5); U.dot(ctx, cx, cy, 5, '#d0382b', '#fff');
+    U.text(ctx, '质心 C', cx + 12, cy - 10, { size: 13, col: '#d0382b', bold: true, align: 'left', halo: true });
+    // 读数
+    const j = Math.min(fr.length - 1, i + 6), j0 = Math.max(0, i - 6), vcx = (fr[j].c[0] - fr[j0].c[0]) / ((j - j0) * DT || 1), vcy = (fr[j].c[1] - fr[j0].c[1]) / ((j - j0) * DT || 1);
+    const Fx = O.ext === 'force' ? FEXT : 0, Fy = O.ext === 'gravity' ? -G * 6 : 0;
+    const exp = O.ext === 'none' ? '合外力 = 0 → 质心' + (O.vx === 0 && O.vy === 0 ? '保持静止' : '做匀速直线运动') : O.ext === 'gravity' ? 'ΣF = Mg（向下）→ 质心做抛体运动（加速度 g）' : `ΣF = ${FEXT} N（只作用在 1 号球上）→ 质心加速度 a<sub>C</sub> = ${FEXT}/6 = ${F(FEXT / 6, 2)} m/s²`;
+    infoBox.innerHTML = `t = ${F(f.t, 2)} s　质心速度 v<sub>C</sub> = (${F(vcx, 2)}, ${F(vcy, 2)}) m/s　　总动量 p = M·v<sub>C</sub> = (${F(6 * vcx, 1)}, ${F(6 * vcy, 1)}) kg·m/s<br>${exp}。各质点的运动很复杂，但<b>质心</b>只由外力决定。`;
+  }
+  side.innerHTML = '<h3>内力不改变质心的运动状态</h3><p>三个质点（1、2、3 kg）组成系统，内部有弹簧弹力或爆炸力（内力，成对出现，Σ内力 = 0）。红线是质心的轨迹，虚线是各质点轨迹。</p>';
+  const mk = (title, items, key) => {
+    side.appendChild(U.h('div', { class: 'cap' }, title));
+    return U.seg(side, items, O[key], k => { O[key] = k; reset(); });
+  };
+  mk('内力类型', [['spring', '弹簧相连（振动+转动）'], ['boom', '爆炸（碎片飞散）']], 'inner');
+  mk('外力', [['none', '无外力'], ['gravity', '重力'], ['force', '恒力 F（仅推 1 号）']], 'ext');
+  U.slider(side, { label: '初速 v₀ₓ', min: -2, max: 2, step: 0.5, value: 0, unit: 'm/s', onInput: v => { O.vx = v; reset(); } });
+  U.slider(side, { label: '初速 v₀ᵧ', min: -2, max: 2, step: 0.5, value: 0, unit: 'm/s', onInput: v => { O.vy = v; reset(); } });
+  U.check(side, '随质心运动的视角（质心参考系）', false, v => { O.follow = v; reset(); });
+  const q = U.h('div', { class: 'cap' }, '快速场景'); side.appendChild(q);
+  const row = U.h('div', { class: 'opts' }); side.appendChild(row);
+  const preset = (txt, o, sl) => U.btn(row, txt, () => { Object.assign(O, o); sync(); reset(); }, 'ghost');
+  const sliders = side.querySelectorAll('input[type=range]');
+  function sync() { /* 刷新滑块与分段按钮显示 */
+    const segs = side.querySelectorAll('.seg');
+    [['inner', ['spring', 'boom']], ['ext', ['none', 'gravity', 'force']]].forEach(([k, arr], n) => segs[n].querySelectorAll('button').forEach((b, m) => b.classList.toggle('on', arr[m] === O[k])));
+    const rs = side.querySelectorAll('label.sl input'); rs[0].value = O.vx; rs[1].value = O.vy; rs.forEach(r => r.dispatchEvent(new Event('input')));
+  }
+  preset('① 静止系统，内部爆炸', { inner: 'boom', ext: 'none', vx: 0, vy: 0, follow: false });
+  preset('② 匀速漂移的系统', { inner: 'spring', ext: 'none', vx: 1.5, vy: 0.5, follow: false });
+  preset('③ 炮弹在空中爆炸', { inner: 'boom', ext: 'gravity', vx: 1.5, vy: 2, follow: false });
+  side.appendChild(U.h('div', { class: 'derive' }, '<p><b>质心运动定理</b>：Σ<b>F</b><sub>外</sub> = M<b>a</b><sub>C</sub>。</p><p>• 不受外力（或合外力为零）：<b>a</b><sub>C</sub> = 0，质心原来静止就一直静止，原来运动就做匀速直线运动 —— 无论内部如何振动、爆炸。<br>• 内力总是成对出现，对质心运动无贡献。<br>• 勾选“随质心运动的视角”：红十字固定不动，这就是质心参考系。</p>'));
+  function reset() { simulate(); play.set(0); play.playing = false; draw(); setTimeout(() => play.restart(), 30); }
+  play.onChange = draw;
+  U.loop(c, dt => play.tick(dt));
+  simulate(); draw();
+  window.Motion = { restart: () => play.restart() };
+})();
+
+</script>
+<script>
+/* 质心的“杠杆规则”：m₁r₁ = m₂r₂（力臂相等）；与人船、拉绳模型的联系 */
+(function () {
+  'use strict';
+  const host = U.$('#leverHost');
+  host.innerHTML = '<div class="grid2 wide-left"><div class="card fig" id="lvFig"></div><div class="card" id="lvSide"></div></div>';
+  const fig = U.$('#lvFig'), side = U.$('#lvSide'), F = U.fmt;
+  const c = U.canvas(fig, 900, 400), ctx = c.ctx;
+  const infoBox = U.h('div', { class: 'readout' }); fig.appendChild(infoBox);
+  const items = [{ x: 2, m: 3, col: '#2d5fa8' }, { x: 8.5, m: 1, col: '#d0782b' }, { x: 6, m: 2, col: '#2f8a4c', on: false }];
+  let manual = false, xp = 5, th = 0, drag = -1, dragP = false;
+  const x0 = 70, sc = 76, yb = 175;
+  const act = () => items.filter(q => q.on !== false);
+  const com = () => { const a = act(); return a.reduce((s, q) => s + q.m * q.x, 0) / a.reduce((s, q) => s + q.m, 0); };
+  function draw() {
+    ctx.clearRect(0, 0, c.w, c.h); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.w, c.h);
+    const xc = com(), pv = manual ? xp : xc, px = x0 + pv * sc;
+    ctx.save(); ctx.translate(px, yb); ctx.rotate(th); ctx.translate(-px, -yb);
+    ctx.fillStyle = '#d9cdb2'; ctx.fillRect(x0 - 10, yb - 5, 10 * sc + 20, 10); ctx.strokeStyle = '#8a7f66'; ctx.lineWidth = 1.5; ctx.strokeRect(x0 - 10, yb - 5, 10 * sc + 20, 10);
+    for (let i = 0; i <= 10; i++) { const x = x0 + i * sc; U.line(ctx, x, yb + 5, x, yb + 12, '#8a7f66', 1); U.text(ctx, i, x, yb + 24, { size: 10, col: '#8a7f66' }); }
+    act().forEach(q => {
+      const x = x0 + q.x * sc, r = 10 + 5 * Math.sqrt(q.m);
+      ctx.fillStyle = q.col; ctx.fillRect(x - r, yb - 5 - 2 * r, 2 * r, 2 * r); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(x - r, yb - 5 - 2 * r, 2 * r, 2 * r);
+      U.text(ctx, q.m + ' kg', x, yb - 5 - r + 4, { size: 12, col: '#fff', bold: true });
+      U.arrow(ctx, x, yb + 34, x, yb + 34 + q.m * 14, '#c0392b', 2.2, 8);
+    });
+    // 质心标记
+    const cxp = x0 + xc * sc; U.line(ctx, cxp, yb - 90, cxp, yb + 14, '#d0382b', 1.6, [5, 4]); U.dot(ctx, cxp, yb, 5, '#d0382b', '#fff');
+    ctx.restore();
+    ctx.fillStyle = '#6b7486'; ctx.beginPath(); ctx.moveTo(px, yb + 6); ctx.lineTo(px - 20, yb + 64); ctx.lineTo(px + 20, yb + 64); ctx.closePath(); ctx.fill();
+    U.text(ctx, manual ? '支点（拖动）' : '支点 = 质心', px, yb + 82, { size: 12, col: '#6b7486', bold: true });
+    // 臂长标注（水平）
+    const a = act().slice().sort((u, v) => u.x - v.x);
+    if (!manual) a.forEach(q => { const r = q.x - xc; U.dim(ctx, x0 + Math.min(q.x, xc) * sc, x0 + Math.max(q.x, xc) * sc, 290 + (a.indexOf(q)) * 24, `r = ${F(Math.abs(r), 2)} 单位 · m×r = ${F(q.m * Math.abs(r), 2)}`, q.col); });
+    // 数值
+    const tl = a.filter(q => q.x < pv).reduce((s, q) => s + q.m * (pv - q.x), 0), tr = a.filter(q => q.x >= pv).reduce((s, q) => s + q.m * (q.x - pv), 0);
+    let h = `支点左侧 Σm·r = ${F(tl, 2)}　右侧 Σm·r = ${F(tr, 2)}　`;
+    h += Math.abs(tl - tr) < 0.02 ? '<span class="ok">相等 → 杠杆平衡（支点在质心）</span>' : (tl > tr ? '左端下沉' : '右端下沉');
+    if (a.length === 2) { const [p, q] = a; h += `<br>两质点：m₁r₁ = m₂r₂ ⟹ <b>r₁∶r₂ = m₂∶m₁</b> = ${p.m < q.m ? q.m + '∶' + p.m : q.m + '∶' + p.m}（质心靠近重的一边）`; }
+    infoBox.innerHTML = h;
+  }
+  side.innerHTML = '<h3>质心的“杠杆规则”</h3><p>质心就是支点：把质点系放在杠杆上，在质心处支起恰好平衡，力矩平衡写成</p><p class="formula">Σ m<sub>i</sub> g r<sub>i</sub>（左）= Σ m<sub>i</sub> g r<sub>i</sub>（右）　即　m₁r₁ = m₂r₂</p><p>两质点时：<b>质心把两点连线分成与质量成反比的两段</b>：r₁ / r₂ = m₂ / m₁。</p>';
+  U.slider(side, { label: '质量 m₁', min: 1, max: 6, step: 1, value: items[0].m, unit: 'kg', onInput: v => { items[0].m = v; } });
+  U.slider(side, { label: '质量 m₂', min: 1, max: 6, step: 1, value: items[1].m, unit: 'kg', onInput: v => { items[1].m = v; } });
+  U.check(side, '加入第三个质点（m₃ = 2 kg）', false, v => { items[2].on = v; });
+  U.check(side, '手动移动支点（体验失衡）', false, v => { manual = v; if (v) xp = com(); });
+  side.appendChild(U.h('div', { class: 'derive' }, `<h4>与人船模型的联系</h4>
+    <p>人在船上走，人和船“互相拉”（内力），质心不动：<b>m人·x人 = M船·x船</b>，与杠杆规则同一个式子 —— 位移的比等于质量的反比。船越重，退得越少；就像杠杆上质量越大，离支点（质心）越近。</p>
+    <p class="tip">拖动小方块改变位置：质心始终在离重者更近的一侧，位置改变后质心跟着改变，而红色虚线就是支点应放的位置。</p>`));
+  c.cv.addEventListener('pointerdown', e => {
+    const [mx, my] = c.pos(e); c.cv.setPointerCapture(e.pointerId); drag = -1; dragP = false;
+    act().forEach(q => { const r = 10 + 5 * Math.sqrt(q.m); if (Math.abs(mx - (x0 + q.x * sc)) < r + 6 && my > yb - 5 - 2 * r - 8 && my < yb + 10) drag = items.indexOf(q); });
+    if (drag < 0 && manual && my > yb) dragP = true;
+  });
+  c.cv.addEventListener('pointermove', e => { const [mx] = c.pos(e); if (drag >= 0) items[drag].x = U.clamp((mx - x0) / sc, 0, 10); else if (dragP) xp = U.clamp((mx - x0) / sc, 0.2, 9.8); });
+  c.cv.addEventListener('pointerup', () => { drag = -1; dragP = false; });
+  U.loop(c, dt => { const pv = manual ? xp : com(), tgt = U.clamp((com() - pv) * 0.18, -0.3, 0.3); th += (tgt - th) * Math.min(1, dt * 6); draw(); });
+  draw();
+})();
+
+</script>
+<script>
+/* 练习题：10 道（简单 4 / 中档 4 / 难 2） */
+(function () {
+  'use strict';
+  const host = U.$('#quizHost');
+  const LV = { easy: ['简单', 8], mid: ['中档', 12], hard: ['难', 10] };
+  const Q = [
+    /* ---------- 简单：概念 ---------- */
+    {
+      lv: 'easy', type: 'mc', q: '关于质心，下列说法正确的是：',
+      opts: ['质心一定在物体的内部', '质量分布均匀、形状规则的物体，质心在其几何中心', '把物体倒过来放置，质心相对于物体的位置会改变', '质心就是物体上质量最大的那一点'], ans: 1,
+      exp: '质心由物体的<b>质量分布</b>决定，与放置方式、有没有受力无关（C 错）；它是质量分布的“平均位置”，不是质量最大的点（D 错），也不一定在物体上，如圆环、弯曲的杆（A 错）。均匀规则物体由对称性可知质心在几何中心，B 对。'
+    },
+    {
+      lv: 'easy', type: 'mc', q: '一个静止在光滑水平桌面上的物体，内部发生爆炸，碎片沿桌面向四面八方飞出。爆炸后这些碎片组成的系统的质心：',
+      opts: ['向某一方向做匀加速运动', '向碎片飞得最快的方向运动', '仍然保持静止', '做匀速圆周运动'], ans: 2,
+      exp: '爆炸力是系统内力，成对出现，不改变系统总动量；水平方向没有外力，总动量仍为零，由 Σ F外 = M a<sub>C</sub> = 0 知质心加速度为零，原来静止就保持静止。（碎片各自飞得很复杂，但质心不动。）'
+    },
+    {
+      lv: 'easy', type: 'mc', q: '光滑水平面上放一根质量均匀的木棒，分别在“棒的中点”和“棒的一端”各施加一个大小相同、方向垂直于棒的水平力 F（只作用一小段时间）。关于棒的质心加速度，正确的是：',
+      opts: ['作用在端点时，质心加速度更大', '作用在中点时，质心加速度更大', '两种情况质心加速度相同，都等于 F/m', '作用在端点时质心加速度为零'], ans: 2,
+      exp: '质心运动定理：质心的加速度只由合外力和总质量决定，a<sub>C</sub> = F/m，与外力的作用点无关。作用点不在质心时，还会产生力矩使棒转动，但不改变质心的运动。'
+    },
+    {
+      lv: 'easy', type: 'mc', q: '静止在水面上的小船，人从船尾走到船头（不计水的阻力）。下列说法正确的是：',
+      opts: ['人走得越快，船后退得越多', '人对地的位移与船对地的位移大小之比等于质量之比 m人∶M船', '人走到船头停下时，船也立即停下', '人走动时船对地没有位移'], ans: 2,
+      exp: '系统水平方向动量守恒（质心不动）：m人v人 = M船v船，即 m人x人 = M船x船，所以位移之比等于质量的<b>反比</b>（B 错），与走得快慢无关（A 错）；人停下时总动量为零，船也停（C 对）；船要后退（D 错）。'
+    },
+    /* ---------- 中档 ---------- */
+    {
+      lv: 'mid', type: 'num', unit: 'm', ans: 1 / 3, q: '质量 M = 200 kg 的小船静止在平静水面上，船头站着质量 60 kg 的甲，船尾站着质量 40 kg 的乙，两人相距 5 m。现两人同时（走法不限）交换位置，不计水的阻力，求这一过程中船相对地面移动的距离（单位：m，保留两位小数）。',
+      tryit: () => { Boat.set({ mode: 'swap', M: 200, m1: 40, m2: 60, D: 5, v0: 0 }); Boat.restart(); return 'boat'; },
+      sol: {
+        mom: '取向船头为正，设船对地位移为 x。船尾乙（40 kg）走向船头，对地位移 5 + x；船头甲（60 kg）走向船尾，对地位移 −5 + x。<br>水平方向动量守恒，累积得：200x + 40(5 + x) + 60(−5 + x) = 0，<br>即 300x = 100，x = 1/3 m ≈ <b>0.33 m</b>，向船头方向。',
+        com: '质心不动。把“互换”看成：两人各有 40 kg 完全对称地互换，对质量分布没有影响；<b>净效果相当于多出来的 60 − 40 = 20 kg 的人从船头走到船尾 5 m</b>，其余（船 200 kg + 2×40 kg）质量 280 kg 看作“船”。<br>人船模型：x = 20×5/(280 + 20) = <b>1/3 m ≈ 0.33 m</b>，向船头方向。'
+      }
+    },
+    {
+      lv: 'mid', type: 'num', unit: 'm', ans: 12.5, q: '质量 M = 200 kg 的气球下端挂着一架质量不计的绳梯，质量 m = 50 kg 的人站在绳梯顶端（紧靠气球），整体静止悬在离地 H = 10 m 的空中。现在人沿绳梯向下爬。为了使人能安全地爬到地面上，绳梯至少应多长？（单位：m）',
+      tryit: () => { Equiv.select('balloon', { M: 200, m: 50, H: 10, Ld: 12.5 }); return 'equiv'; },
+      sol: {
+        mom: '系统所受浮力与重力平衡，竖直方向合外力为零，动量守恒。设人下降 h人、气球上升 h球：M h球 = m h人。<br>人要到达地面：h人 = H = 10 m，则 h球 = mH/M = 50×10/200 = 2.5 m。<br>绳梯长度 ≥ h人 + h球 = 10 + 2.5 = <b>12.5 m</b>。',
+        com: '系统质心高度不变。初态质心在 10 m 处（人与气球都在 10 m 附近）。末态人在 0，设气球上升 h：200(10 + h) + 50×0 = 250×10，h = 2.5 m。人相对气球走了 10 + 2.5，故绳梯至少 <b>12.5 m</b>。'
+      }
+    },
+    {
+      lv: 'mid', type: 'num', unit: 'm', ans: 0.1, q: '质量 M = 3 kg 的半圆形光滑槽静止在光滑水平面上，槽半径 R = 0.4 m。质量 m = 1 kg 的小球从槽的左端边缘无初速释放。当小球滑到槽的最低点时，槽相对地面向左移动的距离是多少？（单位：m）',
+      tryit: () => { Equiv.select('trough', { M: 3, m: 1, R: 0.4 }); return 'equiv'; },
+      sol: {
+        mom: '水平方向动量守恒：M v槽 = m v球，累积得 M x槽 = m x球。<br>球从边缘到最低点，相对槽水平位移为 R，故 x球 + x槽 = R。<br>解得 x槽 = mR/(M + m) = 1×0.4/4 = <b>0.1 m</b>（向左）。',
+        com: '水平方向质心不动。球相对槽向右走了 R = 0.4 m，这就是“人船模型”：人（球）质量 1 kg，船（槽）质量 3 kg，走了 0.4 m。<br>船的位移 = m·R/(M + m) = <b>0.1 m</b>。（球对地位移 0.3 m，与槽位移之比 3∶1 等于质量反比。）'
+      }
+    },
+    {
+      lv: 'mid', type: 'num', unit: 'm', ans: 2, q: '光滑冰面上，甲（连同冰车 60 kg）和乙（连同冰车 40 kg）沿同一直线以相同速度 v₀ = 2 m/s 向右滑行，甲在前、乙在后，相距 10 m。两人用绳互相拉拽使两车靠近，经 3 s 两车恰好相遇。求相遇处相对甲的初始位置向前多远？（单位：m）',
+      sol: {
+        mom: '总动量守恒：60v甲 + 40v乙 = (60 + 40)×2 = 200 kg·m/s，但拉力大小、两人各自速度都在变，不能直接用速度求位移。必须把动量守恒对时间累积成“位移形式”：60x甲 + 40x乙 = 200t = 600（x 为各自对地位移，千万别漏掉 v₀t 这一项）。<br>相遇条件：10 + x甲 = x乙。联立得 100x甲 + 400 = 600，x甲 = <b>2 m</b>，即相遇处在甲初位置前 2 m。',
+        com: '拉力是内力，质心不受影响，以 v₀ = 2 m/s 匀速运动。<br>初始质心：以乙为原点，甲在 10 m，x<sub>C</sub> = (60×10 + 40×0)/100 = 6 m。3 s 后质心在 6 + 2×3 = 12 m。两车相遇时都在质心处，即 12 m，而甲初始在 10 m，所以相遇处在甲初位置前 <b>2 m</b>。'
+      }
+    },
+    /* ---------- 难 ---------- */
+    {
+      lv: 'hard', type: 'num', unit: 'm', ans: 4, q: '光滑水平地面上，质量 M = 200 kg 的平板车静止，质量 m = 50 kg 的人站在车的尾部。现对车施加水平向右的恒力 F = 100 N，同时人相对车以 u = 1 m/s 的速度匀速向右（车头方向）走，经 T = 5 s（人仍在车上）。求这段时间内车相对地面的位移。（单位：m）',
+      sol: {
+        mom: '对“车 + 人”系统应用动量定理：外力只有 F（地面光滑），Ft = p。<br>设车速为 v，人对地速度 v + u：Ft = Mv + m(v + u)，得 v(t) = (Ft − mu)/(M + m) = (100t − 50)/250 = 0.4t − 0.2。<br>车位移 x = ∫₀⁵ v dt = 0.2×25 − 0.2×5 = 5 − 1 = <b>4 m</b>。<br><span class="muted">（要注意人相对车的速度突然从 0 变成 u，车在 t=0 时速度跳到 −0.2 m/s，积分才对。）</span>',
+        com: '质心运动定理：外力 F 作用在系统上，a<sub>C</sub> = F/(M + m) = 0.4 m/s²，质心位移 ½a<sub>C</sub>T² = 5 m。<br>人相对车向前走了 uT = 5 m，质量比：车比质心“退”了 m·5/(M + m) = 50×5/250 = 1 m。<br>车位移 = 质心位移 − 1 = 5 − 1 = <b>4 m</b>。<br>一句话：<b>车 = 质心的匀加速运动 + 人船模型的退后</b>。'
+      }
+    },
+    {
+      lv: 'hard', type: 'num', unit: 'm', ans: 1320, q: '质量 3 kg 的炮弹从地面以 v₀ = 100 m/s 斜向上发射，与水平方向夹角 53°（sin53° = 0.8，cos53° = 0.6，g = 10 m/s²，不计空气阻力）。炮弹在最高点爆炸成质量 1 kg 和 2 kg 的两块，两块都沿水平方向飞出，且 1 kg 的一块落在发射点同侧（炮弹飞行的方向）后方、距发射点 240 m 处。求 2 kg 的一块落地点到发射点的水平距离。（单位：m）',
+      sol: {
+        mom: '最高点：水平速度 v<sub>x</sub> = v₀cos53° = 60 m/s，上升时间 t = 8 s，到最高点水平距离 480 m，高度 320 m，下落时间也是 8 s。<br>1 kg 碎片落点距发射点 240 m：在 480 m 的正下方“后退”了 240 m，所以爆炸后水平速度 v₁ = −240/8 = −30 m/s。<br>爆炸水平动量守恒：3×60 = 1×(−30) + 2v₂ ⟹ v₂ = 105 m/s。<br>2 kg 碎片落点：480 + 105×8 = <b>1320 m</b>。',
+        com: '爆炸力是内力，质心的运动不受影响，仍按原抛物线运动，且两块落地前（竖直速度都为零，同时落地）质心一直在原抛物线上。两块同时落地时，质心恰到原落点：x<sub>C</sub> = 2×480 = 960 m。<br>3×960 = 1×240 + 2×x₂ ⟹ x₂ = (2880 − 240)/2 = <b>1320 m</b>。<br>不需要求爆炸速度，一步到位。<br><span class="muted">（条件：两块同时落地，落地前质心一直只受重力。）</span>'
+      }
+    }
+  ];
+
+  let score = 0, done = 0;
+  const state = Q.map(() => null);
+  const head = U.h('div', { class: 'quizbar' });
+  head.innerHTML = '<span class="score" id="qzScore"></span>';
+  host.appendChild(head);
+  U.btn(head, '重新作答', () => { state.fill(null); build(); }, 'ghost');
+  const list = U.h('div'); host.appendChild(list);
+
+  function updScore() {
+    const pts = Q.reduce((s, q, i) => s + (state[i] && state[i].ok ? LV[q.lv][1] : 0), 0);
+    const n = state.filter(Boolean).length;
+    U.$('#qzScore').innerHTML = `共 10 题（简单 4 · 中档 4 · 难 2），已答 ${n} 题，得分 <b>${pts}</b>/100（简单 8 分、中档 12 分、难 10 分）`;
+  }
+  function build() {
+    list.innerHTML = '';
+    Q.forEach((q, i) => {
+      const card = U.h('div', { class: 'q' });
+      card.innerHTML = `<div class="qh"><span class="qn">${i + 1}.</span><span class="lv ${q.lv}">${LV[q.lv][0]}</span><span class="qt">${q.q}</span></div>`;
+      const body = U.h('div', { class: 'qbody' }); card.appendChild(body);
+      const fb = U.h('div', { class: 'fb' }); card.appendChild(fb);
+      const show = (ok, extra) => {
+        fb.classList.add('show');
+        let h = `<div class="res ${ok ? 'ok' : 'no'}">${ok ? '✔ 回答正确' : '✘ 回答错误'}${extra || ''}</div>`;
+        if (q.type === 'mc') h += `<p>${q.exp}</p>`;
+        else h += `<div class="cols"><div><h5>动量（定理）法</h5><p>${q.sol.mom}</p></div><div><h5>质心视角</h5><p>${q.sol.com}</p></div></div>`;
+        fb.innerHTML = h;
+      };
+      if (q.type === 'mc') {
+        const opts = U.h('div', { class: 'opts' });
+        q.opts.forEach((t, k) => {
+          const b = U.h('button', { class: 'opt', type: 'button' }, `${'ABCD'[k]}. ${t}`);
+          b.onclick = () => {
+            if (state[i]) return;
+            state[i] = { ok: k === q.ans, k };
+            [...opts.children].forEach((x, n) => { if (n === q.ans) x.classList.add('right'); else if (n === k) x.classList.add('wrong'); });
+            show(k === q.ans); updScore();
+          };
+          opts.appendChild(b);
+        });
+        body.appendChild(opts);
+      } else {
+        const row = U.h('div', { class: 'ansrow' });
+        row.innerHTML = `<span>答案：</span><input type="text" inputmode="decimal" placeholder="输入数值"> <span>${q.unit}</span>`;
+        const inp = row.querySelector('input');
+        const sub = U.btn(row, '提交', () => {
+          if (state[i]) return;
+          const v = parseFloat(inp.value.replace(/[^0-9eE.+\-]/g, ''));
+          if (isNaN(v)) { inp.focus(); return; }
+          const ok = Math.abs(v - q.ans) <= Math.max(0.02 * Math.abs(q.ans), 0.005);
+          state[i] = { ok, v }; inp.disabled = true; sub.disabled = true;
+          show(ok, ok ? '' : `（正确答案 ≈ ${U.fmt(q.ans, q.ans < 1 ? 3 : 1)} ${q.unit}）`); updScore();
+        });
+        const peek = U.btn(row, '看答案', () => { if (state[i]) return; state[i] = { ok: false, v: null }; inp.disabled = true; sub.disabled = true; show(false, `（答案 ${U.fmt(q.ans, q.ans < 1 ? 3 : 1)} ${q.unit}）`); updScore(); }, 'ghost');
+        body.appendChild(row);
+        if (q.tryit) { U.btn(row, '到演示里验证 ↑', () => { const w = q.tryit(); const id = w === 'boat' ? 'boat' : 'equiv'; document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 'ghost'); }
+      }
+      list.appendChild(card);
+      if (state[i]) { /* 重新渲染已答状态 */ }
+    });
+    updScore();
+  }
+  build();
+})();
+
+</script>
+</body>
+</html>
