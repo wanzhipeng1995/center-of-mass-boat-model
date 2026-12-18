@@ -92,6 +92,7 @@
     Q.forEach((q, i) => {
       const card = U.h('div', { class: 'q' });
       card.innerHTML = `<div class="qh"><span class="qn">${i + 1}.</span><span class="lv ${q.lv}">${LV[q.lv][0]}</span><span class="qt">${q.q}</span></div>`;
+      if (window.QFIG && QFIG[i]) { const fg = U.h('div', { class: 'qfig' }); fg.innerHTML = QFIG[i](); card.appendChild(fg); }
       const body = U.h('div', { class: 'qbody' }); card.appendChild(body);
       const fb = U.h('div', { class: 'fb' }); card.appendChild(fb);
       const show = (ok, extra) => {
