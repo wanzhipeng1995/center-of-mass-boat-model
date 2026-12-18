@@ -1493,7 +1493,7 @@ h5 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
     `<rect x="90" y="75" width="70" height="46" rx="4" fill="#9aa5bd" stroke="#556" stroke-width="2"/>` + T(125, 103, '静止', { c: '#fff', b: 1 }) + T(125, 150, '爆炸前', { c: '#555' }) +
     `<path d="M200 98 H250" stroke="#555" stroke-width="3" marker-end="url(#qa)" fill="none" style="color:#555"/>` + T(225, 90, '爆炸', { c: '#555', s: 12 }) +
     [[0, '#2d5fa8'], [72, '#d17a2c'], [144, '#2e8b57'], [216, '#8e44ad'], [288, '#c0392b']].map(([deg, c], k) => {
-      const r = (deg + 20) * Math.PI / 180, cx = 400, cy = 88, d = 38 + (k % 2) * 6;
+      const r = (deg + 20) * Math.PI / 180, cx = 400, cy = 70, d = 38 + (k % 2) * 6;
       return `<circle cx="${cx + 20 * Math.cos(r)}" cy="${cy + 20 * Math.sin(r)}" r="10" fill="${c}"/>` + A(cx + 20 * Math.cos(r), cy + 20 * Math.sin(r), cx + (20 + d) * Math.cos(r), cy + (20 + d) * Math.sin(r), c, 2.5);
     }).join('') + T(400, 150, '爆炸后：碎片飞向各方向', { c: '#555' }),
     '问：碎片系统的质心如何运动？');
