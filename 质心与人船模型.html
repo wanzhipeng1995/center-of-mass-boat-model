@@ -112,7 +112,7 @@ h5 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
   <div class="wrap">
     <p class="kicker">高中物理 · 动量与质心</p>
     <h1>质心与人船模型 交互演示</h1>
-    <p class="sub">人船模型（地面参考系 / 质心参考系）、等效模型、质心的确定方法、质心与力的作用点、质心运动定理、杠杆规则，配 10 道分层练习（简单 4 · 中档 4 · 难 2）。</p>
+    <p class="sub">人船模型（地面参考系 / 质心参考系）、等效模型、质心的确定方法、质心与力的作用点、质心运动定理、杠杆规则，配分层练习：题库 20 题，每组抽 10 题（简单 4 · 中档 4 · 难 2），刷新换新题。</p>
   </div>
   <nav class="tabs"><div class="wrap">
     <a href="#boat">人船模型</a><a href="#equiv">等效模型</a><a href="#find">质心的确定</a><a href="#force">质心与力</a><a href="#motion">质心运动</a><a href="#lever">杠杆规则</a><a href="#quiz">练习题</a>
@@ -1588,6 +1588,106 @@ h5 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
     DIM(120, 196, 226, '240 m', '#2d5fa8') + T(470, 226, 'x = ?', { c: '#c0392b', b: 1 }),
     '1 kg 的一块落在发射点同侧、爆炸点后方（示意图，未按比例）');
 
+
+  /* ===== 题库扩充：新增配图 ===== */
+  /* 悬挂薄板 */
+  F.hang = () => svg(560, 230,
+    `<rect width="560" height="230" fill="#faf8f1"/><rect x="170" y="8" width="220" height="12" fill="#e6e0d2"/>` + T(280, 18, '天花板', { c: '#8a7f66', s: 11 }) +
+    L(280, 20, 280, 52, '#555', 1.5) + `<circle cx="280" cy="52" r="4" fill="#333"/>` + T(300, 44, '悬点', { a: 'start', c: '#555', s: 12 }) +
+    `<polygon points="214,60 330,52 352,96 330,150 292,176 226,160 196,108" fill="#cfe0f4" stroke="#2d5fa8" stroke-width="2"/>` +
+    L(280, 52, 280, 212, '#2d5fa8', 1.6, '5 4') + T(298, 206, '悬线的延长线', { a: 'start', c: '#2d5fa8', s: 12 }) +
+    T(150, 110, '形状不规则的均匀薄板', { c: '#555', s: 12 }), '静止悬挂');
+
+  /* 质点系 + 质心速度 */
+  F.vcm = () => svg(560, 190,
+    `<rect width="560" height="190" fill="#faf8f1"/>` +
+    L(60, 150, 500, 150, '#bbb', 1) + T(520, 154, '东 →', { c: '#555', s: 12 }) +
+    `<circle cx="180" cy="86" r="14" fill="#2d5fa8"/>` + T(180, 91, '1', { c: '#fff', b: 1, s: 12 }) +
+    `<circle cx="262" cy="56" r="18" fill="#d17a2c"/>` + T(262, 61, '2', { c: '#fff', b: 1, s: 12 }) +
+    `<circle cx="248" cy="118" r="22" fill="#2e8b57"/>` + T(248, 123, '3', { c: '#fff', b: 1, s: 12 }) +
+    L(194, 82, 246, 62, '#999', 2, '4 3') + L(194, 92, 228, 108, '#999', 2, '4 3') + L(260, 74, 252, 96, '#999', 2, '4 3') +
+    T(60, 34, '质点之间有相互作用（碰撞、弹簧等）', { a: 'start', c: '#777', s: 12 }) +
+    `<circle cx="236" cy="96" r="4" fill="#c0392b"/>` + L(240, 98, 322, 122, '#c0392b', 1.2) + T(326, 128, '质心 C', { a: 'start', c: '#c0392b', s: 12 }) +
+    A(300, 96, 420, 96, '#c0392b', 3) + T(430, 100, 'v_C = 3 m/s（向东）', { a: 'start', c: '#c0392b', b: 1, s: 12 }) +
+    T(280, 180, '三个质点组成的系统，不受外力（图为示意）', { c: '#8a8470', s: 12 }));
+
+  /* 哑铃：杠杆比 */
+  F.dumbbell = () => svg(560, 170,
+    `<rect width="560" height="170" fill="#faf8f1"/>` + L(110, 90, 450, 90, '#7a6a48', 5) +
+    `<circle cx="110" cy="90" r="16" fill="#2d5fa8"/>` + T(110, 95, '1 kg', { c: '#fff', b: 1, s: 11 }) +
+    `<circle cx="450" cy="90" r="26" fill="#2e8b57"/>` + T(450, 95, '3 kg', { c: '#fff', b: 1, s: 12 }) +
+    T(280, 70, '质心 C 在杆上某处，r₁、r₂ 为 C 到两球球心的距离', { c: '#c0392b', s: 12 }) +
+    T(280, 130, '轻杆连接两个小球（杆的质量不计）', { c: '#8a8470', s: 12 }));
+
+  /* 两个等质量的人互换 */
+  F.boatEq = () => svg(560, 205,
+    `<rect width="560" height="205" fill="#eef5fb"/>` + WATER(560, 112) + BOAT(90, 470, 102) +
+    P(160, 102, '#d17a2c', '乙 50 kg') + P(400, 102, '#2d5fa8', '甲 50 kg') +
+    `<path d="M180 62 Q280 36 380 62" fill="none" stroke="#d17a2c" stroke-width="2" marker-end="url(#qa)" style="color:#d17a2c"/>` +
+    `<path d="M380 72 Q280 96 180 72" fill="none" stroke="#2d5fa8" stroke-width="2" marker-end="url(#qa)" style="color:#2d5fa8"/>` +
+    T(280, 125, '船 M', { c: '#fff', b: 1 }) + T(100, 156, '船尾', { c: '#555' }) + T(460, 156, '船头', { c: '#555' }),
+    '两人质量相同，互换位置（静止的船，不计水的阻力）');
+
+  /* 单人，船长 L */
+  F.boat1 = () => svg(560, 205,
+    `<rect width="560" height="205" fill="#eef5fb"/>` + WATER(560, 112) + BOAT(100, 460, 102) +
+    P(150, 102, '#2d5fa8', '人 m = 60 kg') + A(175, 54, 400, 54, '#2d5fa8') + T(288, 46, '走到船头', { c: '#2d5fa8', s: 12 }) +
+    DIM(100, 460, 28, '船长 L = 4 m（人从船尾走到船头）') + T(280, 128, '船 M = 140 kg', { c: '#fff', b: 1 }) +
+    T(110, 156, '船尾', { c: '#555' }) + T(450, 156, '船头', { c: '#555' }), '静止的船，不计水的阻力');
+
+  /* 小车摆球 */
+  F.cartpend = () => svg(560, 230,
+    `<rect width="560" height="230" fill="#faf8f1"/>` + GROUND(560, 196) +
+    `<rect x="200" y="164" width="160" height="26" rx="3" fill="#b58a52" stroke="#6b4a22" stroke-width="2"/>` +
+    `<circle cx="228" cy="193" r="8" fill="#444"/><circle cx="332" cy="193" r="8" fill="#444"/>` +
+    L(280, 164, 280, 34, '#6b4a22', 5) + L(262, 34, 298, 34, '#6b4a22', 5) +
+    L(280, 34, 192, 111, '#333', 1.8) + `<circle cx="192" cy="111" r="11" fill="#2d5fa8"/>` +
+    L(280, 34, 368, 111, '#999', 1.6, '4 3') + `<circle cx="368" cy="111" r="11" fill="none" stroke="#2d5fa8" stroke-width="2" stroke-dasharray="4 3"/>` +
+    L(280, 34, 280, 130, '#bbb', 1, '3 3') + `<path d="M280 70 A36 36 0 0 0 253 63" fill="none" stroke="#c0392b" stroke-width="1.5"/>` + T(262, 86, '60°', { c: '#c0392b', s: 12 }) +
+    T(150, 98, '球 m = 1 kg', { c: '#2d5fa8', b: 1, s: 12 }) + T(280, 183, '车 M = 3 kg', { c: '#fff', b: 1, s: 11 }) + T(318, 70, '摆长 l = 1 m', { a: 'start', c: '#555', s: 12 }) +
+    A(205, 130, 350, 130, '#2d5fa8', 1.8) + T(280, 224, '球从一侧最高点摆到另一侧最高点；光滑地面，车原来静止', { c: '#8a8470', s: 12 }));
+
+  /* 斜劈 */
+  F.wedge = () => svg(560, 236,
+    `<rect width="560" height="236" fill="#faf8f1"/>` + GROUND(560, 176) +
+    `<polygon points="170,176 170,66 410,176" fill="#b58a52" stroke="#6b4a22" stroke-width="2"/>` +
+    `<g transform="translate(198 80) rotate(24.6)"><rect x="-16" y="-28" width="32" height="28" fill="#2d5fa8" stroke="#fff" stroke-width="1.5"/></g>` +
+    T(104, 58, '滑块 m = 2 kg', { c: '#2d5fa8', b: 1, s: 12 }) + A(236, 70, 296, 97, '#2d5fa8', 2) +
+    T(236, 160, '斜劈 M = 4 kg', { c: '#fff', b: 1, s: 12 }) + DIM(170, 410, 204, '底边水平宽 b = 1.5 m') +
+    T(470, 100, '滑块从斜面顶端', { a: 'start', c: '#555', s: 12 }) + T(470, 120, '滑到斜面底端', { a: 'start', c: '#555', s: 12 }), '一切接触面光滑');
+
+  /* 弹簧连接两物块 + 恒力 */
+  F.springF = () => svg(560, 165,
+    `<rect width="560" height="165" fill="#faf8f1"/>` + GROUND(560, 118) +
+    `<rect x="130" y="76" width="56" height="42" fill="#2d5fa8" stroke="#1d3f73" stroke-width="2"/>` + T(158, 102, '1 kg', { c: '#fff', b: 1 }) +
+    `<polyline fill="none" stroke="#555" stroke-width="2.5" points="186,97 200,97 208,83 222,111 236,83 250,111 264,83 278,111 292,83 300,97 316,97"/>` +
+    `<rect x="316" y="66" width="72" height="52" fill="#d17a2c" stroke="#8a4f12" stroke-width="2"/>` + T(352, 98, '2 kg', { c: '#fff', b: 1 }) +
+    A(80, 40, 150, 40, '#2e8b57') + T(160, 44, '二者此时都以 v₀ = 1 m/s 向右', { a: 'start', c: '#2e8b57', s: 12 }) +
+    A(470, 92, 392, 92, '#c0392b', 3) + T(470, 82, 'F = 6 N', { c: '#c0392b', b: 1 }),
+    '光滑水平面；轻弹簧；恒力 F 作用在 2 kg 物块上（开始时弹簧为原长）');
+
+  /* 匀速行驶的船上互换 */
+  F.boatmove = () => svg(560, 215,
+    `<rect width="560" height="215" fill="#eef5fb"/>` + WATER(560, 120) + BOAT(100, 460, 110) +
+    P(170, 110, '#d17a2c', '乙 40 kg') + P(390, 110, '#2d5fa8', '甲 60 kg') + DIM(170, 390, 30, '相距 5 m') +
+    A(480, 70, 540, 70, '#2e8b57', 3) + T(510, 60, 'v₀ = 1.5 m/s', { c: '#2e8b57', b: 1, s: 12 }) +
+    A(462, 156, 524, 156, '#c0392b', 3) + T(494, 176, '牵引力 F', { c: '#c0392b', s: 12 }) +
+    A(98, 156, 36, 156, '#555', 3) + T(68, 176, '阻力 f', { c: '#555', s: 12 }) +
+    T(280, 133, '船 M = 200 kg', { c: '#fff', b: 1 }), '匀速行驶中两人交换位置（F、f 恒定、大小相等）');
+
+  /* 炮弹：一块自由下落 */
+  F.shell37 = () => svg(560, 255,
+    `<rect width="560" height="255" fill="#faf8f1"/>` + GROUND(560, 200) +
+    `<path d="M70 200 Q220 -10 370 200" fill="none" stroke="#555" stroke-width="1.8" stroke-dasharray="5 4"/>` +
+    A(70, 200, 110, 152, '#c0392b', 3) + T(116, 166, 'v₀ = 50 m/s', { a: 'start', c: '#c0392b', b: 1, s: 12 }) +
+    `<path d="M108 200 A38 38 0 0 0 99 181" fill="none" stroke="#c0392b" stroke-width="1.5"/>` + T(122, 194, '37°', { a: 'start', c: '#c0392b', s: 12 }) +
+    `<circle cx="220" cy="48" r="7" fill="#e8574a"/>` + T(220, 28, '最高点：爆炸成质量相等的两块', { c: '#e8574a', b: 1, s: 12 }) +
+    A(214, 56, 214, 118, '#2d5fa8', 2.5) + T(198, 98, '一块速度为零', { a: 'end', c: '#2d5fa8', s: 12 }) + T(198, 114, '自由下落', { a: 'end', c: '#2d5fa8', s: 12 }) +
+    A(228, 50, 310, 50, '#2e8b57', 2.5) + T(320, 54, '另一块水平飞出', { a: 'start', c: '#2e8b57', s: 12 }) +
+    `<circle cx="220" cy="200" r="5" fill="#2d5fa8"/>` + `<circle cx="470" cy="200" r="5" fill="#2e8b57"/>` +
+    T(56, 214, 'O', { c: '#333', b: 1, s: 12 }) + T(470, 224, 'x = ?', { c: '#c0392b', b: 1 }) + L(70, 218, 470, 218, '#888', 1, '3 3'),
+    '示意图，未按比例（两块同时落地）');
+
   window.QFIG = F;
 })();
 
@@ -1598,7 +1698,7 @@ h5 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
   'use strict';
   const host = U.$('#quizHost');
   const LV = { easy: ['简单', 8], mid: ['中档', 12], hard: ['难', 10] };
-  const Q = [
+  const POOL = [
     /* ---------- 简单：概念 ---------- */
     {
       lv: 'easy', type: 'mc', q: '关于质心，下列说法正确的是：',
@@ -1666,31 +1766,125 @@ h5 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
         mom: '最高点：水平速度 v<sub>x</sub> = v₀cos53° = 60 m/s，上升时间 t = 8 s，到最高点水平距离 480 m，高度 320 m，下落时间也是 8 s。<br>1 kg 碎片落点距发射点 240 m：在 480 m 的正下方“后退”了 240 m，所以爆炸后水平速度 v₁ = −240/8 = −30 m/s。<br>爆炸水平动量守恒：3×60 = 1×(−30) + 2v₂ ⟹ v₂ = 105 m/s。<br>2 kg 碎片落点：480 + 105×8 = <b>1320 m</b>。',
         com: '爆炸力是内力，质心的运动不受影响，仍按原抛物线运动，且两块落地前（竖直速度都为零，同时落地）质心一直在原抛物线上。两块同时落地时，质心恰到原落点：x<sub>C</sub> = 2×480 = 960 m。<br>3×960 = 1×240 + 2×x₂ ⟹ x₂ = (2880 − 240)/2 = <b>1320 m</b>。<br>不需要求爆炸速度，一步到位。<br><span class="muted">（条件：两块同时落地，落地前质心一直只受重力。）</span>'
       }
+    },
+    /* ================= 扩充题库（第二组） ================= */
+    /* ---------- 简单 ---------- */
+    {
+      lv: 'easy', type: 'mc', fig: 'hang', q: '用细线把一块形状不规则的均匀薄板悬挂起来，静止时，悬线的延长线一定：',
+      opts: ['通过板的几何中心', '通过板的质心', '通过板上最重的那一点', '与板的某条边平行'], ans: 1,
+      exp: '静止时板受二力平衡：重力与线的拉力共线反向。重力的等效作用点就是<b>质心</b>，所以悬线的延长线必过质心——这就是“悬挂法”：换两个悬点，两条延长线的交点即质心。（不规则的板，几何中心没有意义，A 错。）'
+    },
+    {
+      lv: 'easy', type: 'mc', fig: 'vcm', q: '不受外力的三个质点组成的系统，质心原来以 3 m/s 向东匀速运动。质点之间发生相互作用（碰撞、弹簧拉动等）后，系统的质心：',
+      opts: ['速度变小，因为有能量损失', '仍以 3 m/s 向东匀速运动', '最终停下来', '向东做加速运动'], ans: 1,
+      exp: '相互作用力都是内力，成对出现，对系统总动量没有净贡献。系统不受外力，ΣF外 = M a<sub>C</sub> = 0，质心加速度为零，保持原来的匀速直线运动。（碰撞损失的是机械能，不影响动量。）'
+    },
+    {
+      lv: 'easy', type: 'mc', fig: 'dumbbell', q: '质量 m₁ = 1 kg、m₂ = 3 kg 的两个小球用轻杆相连，质心 C 到两球的距离分别为 r₁、r₂，则 r₁∶r₂ 为：',
+      opts: ['1∶3', '3∶1', '1∶1', '1∶9'], ans: 1,
+      exp: '杠杆规则：质心是“平衡点”，m₁r₁ = m₂r₂，所以 r₁∶r₂ = m₂∶m₁ = 3∶1。<b>质心靠近质量大的一端</b>。'
+    },
+    {
+      lv: 'easy', type: 'mc', fig: 'boatEq', q: '静止在水面上的船，船头、船尾各站一人，质量相同。两人互换位置（走法任意，不计水的阻力），互换完成后，船相对原来位置：',
+      opts: ['向船头方向移动了一段距离', '向船尾方向移动了一段距离', '回到原来的位置（位移为零）', '位移大小取决于两人走得快慢'], ans: 2,
+      exp: '船的位移 Δx = −(m₁ − m₂)D/(M + m₁ + m₂)，m₁ = m₂ 时为 0。质心角度：两人质量相同，互换后整体质量分布与开始时完全一样，质心不动，船当然回到原处（途中船会来回晃动，但终点位移为零）。'
+    },
+    /* ---------- 中档 ---------- */
+    {
+      lv: 'mid', type: 'num', unit: 'm', ans: 1.2, fig: 'boat1', q: '质量 M = 140 kg、长 L = 4 m 的小船静止在平静水面上，质量 m = 60 kg 的人从船尾走到船头，不计水的阻力。求这一过程中船相对地面（岸）移动的距离。（单位：m）',
+      sol: {
+        mom: '水平方向动量守恒，累积得 M x船 + m x人 = 0（x 均对地）。<br>人对地位移 = 人对船位移 + 船位移：x人 = L + x船（取向船头为正，x船 < 0）。<br>代入：140x船 + 60(4 + x船) = 0，200x船 = −240，x船 = −1.2 m，即船向船尾方向后退 <b>1.2 m</b>。',
+        com: '质心不动。人走了 L = 4 m，相当于“人船模型”：船的位移 = m·L/(M + m) = 60×4/200 = <b>1.2 m</b>（反方向）。人对地位移 = 4 − 1.2 = 2.8 m，与船位移之比 2.8∶1.2 = 7∶3 = M∶m 的反比。'
+      }
+    },
+    {
+      lv: 'mid', type: 'num', unit: 'm', ans: Math.sqrt(3) / 4, fig: 'cartpend', q: '质量 M = 3 kg 的小车静止在光滑水平面上，车上立着支架，用长 l = 1 m 的轻绳悬挂一个质量 m = 1 kg 的小球。把球拉到偏离竖直方向 60° 的位置由静止释放，球摆到另一侧同样偏离 60° 的最高点（此时车与球相对地面都瞬时静止）。求这一过程中小车相对地面移动的距离。（单位：m，保留三位小数）',
+      tryit: () => { Equiv.select('cart', { M: 3, m: 1, l: 1, a: 60 }); return 'equiv'; },
+      sol: {
+        mom: '水平方向动量守恒：M v车 + m v球 = 0，累积得 M x车 + m x球 = 0。<br>球相对车的水平位移 = 2 l sin60° = √3 m。设球对地位移向右为 x球，车向左为 x车，则 x球 + x车 = √3，且 M x车 = m x球。<br>解得 x车 = m·√3/(M + m) = √3/4 ≈ <b>0.433 m</b>，方向与球的运动相反。',
+        com: '系统水平方向质心不动。球对车的水平位移就是“人对船的位移”：2l sin60° = √3 m。<br>车的位移 = m·√3/(M + m) = √3/4 ≈ <b>0.433 m</b>（与球反向）。绳的拉力、球的机械能变化都不用管，只看质量分布。'
+      }
+    },
+    {
+      lv: 'mid', type: 'num', unit: 'm', ans: 0.5, fig: 'wedge', q: '质量 M = 4 kg 的光滑斜劈静止在光滑水平地面上，其斜面底边水平宽度 b = 1.5 m。质量 m = 2 kg 的小滑块从斜面顶端由静止滑到底端。求这一过程中斜劈相对地面移动的距离。（单位：m）',
+      tryit: () => { Equiv.select('wedge', { M: 4, m: 2, b: 1.5, h: 1 }); return 'equiv'; },
+      sol: {
+        mom: '水平方向动量守恒（地面光滑，竖直方向有地面支持力但水平方向合外力为零）：M x劈 = m x块（大小）。<br>滑块相对斜劈的水平位移 = b，即 x块 + x劈 = b。<br>x劈 = m b/(M + m) = 2×1.5/6 = <b>0.5 m</b>（与滑块水平运动方向相反）。',
+        com: '水平方向质心不动，滑块相对斜劈在水平方向走了 b = 1.5 m，把“滑块—斜劈”看成“人—船”：斜劈位移 = m b/(M + m) = <b>0.5 m</b>。<br>斜面倾角、高度都与结果无关，只有“水平相对位移”有用。'
+      }
+    },
+    {
+      lv: 'mid', type: 'num', unit: 'm', ans: 6, fig: 'springF', q: '光滑水平面上，质量 1 kg 和 2 kg 的两个物块用轻弹簧相连，原来弹簧为原长，两物块一起以 v₀ = 1 m/s 向右运动。从 t = 0 起，对 2 kg 的物块施加水平向右的恒力 F = 6 N。求 t = 2 s 内这两个物块组成的系统的质心的位移。（弹簧始终在弹性限度内，单位：m）',
+      sol: {
+        mom: '系统外力只有 F（弹簧弹力是内力），动量定理：Ft = p(t) − p₀，p₀ = 3×1 = 3 kg·m/s。<br>总动量 p(t) = 3 + 6t，质心速度 v<sub>C</sub> = p/(M₁ + M₂) = 1 + 2t（m/s）。<br>质心位移 = ∫₀² (1 + 2t) dt = 2 + 4 = <b>6 m</b>。',
+        com: '质心运动定理：质心的加速度只与外力有关，a<sub>C</sub> = F/(1 + 2) = 2 m/s²，弹簧怎么伸缩都不影响质心。<br>x<sub>C</sub> = v₀t + ½a<sub>C</sub>t² = 1×2 + ½×2×4 = <b>6 m</b>。<br>一句话：<b>质心 = 质量为 3 kg 的一个质点受 6 N 的力</b>。'
+      }
+    },
+    /* ---------- 难 ---------- */
+    {
+      lv: 'hard', type: 'num', unit: 'm', ans: 19 / 3, fig: 'boatmove', q: '质量 M = 200 kg 的船在水中以 v₀ = 1.5 m/s 沿船头方向匀速航行（牵引力 F 与水的阻力 f 恒定且大小相等）。船头站着 60 kg 的甲，船尾站着 40 kg 的乙，两人相距 5 m。某时刻起，两人在 4 s 内交换了位置（走法不限，忽略两人走动对阻力的影响）。求这 4 s 内船相对岸的位移。（单位：m，保留两位小数）',
+      tryit: () => { Boat.set({ mode: 'swap', M: 200, m1: 40, m2: 60, D: 5, v0: 1.5 }); Boat.restart(); return 'boat'; },
+      sol: {
+        mom: '系统所受外力：牵引力 F、阻力 f，大小相等方向相反，合外力为零，总动量守恒：Σm v = (M + m₁ + m₂)v₀，对时间累积得 Σm x = Mₜ v₀ t（x 均对岸），Mₜ = 300 kg。<br>设船对岸位移为 x。甲（60 kg）走向船尾：x甲 = x − 5；乙（40 kg）走向船头：x乙 = x + 5。<br>200x + 60(x − 5) + 40(x + 5) = 300×1.5×4 = 1800 ⟹ 300x − 100 = 1800 ⟹ x = 19/3 ≈ <b>6.33 m</b>。',
+        com: '合外力为零，质心匀速：4 s 内质心前进 v₀t = 6 m。<br>换到质心参考系（随质心一起运动的参考系），就是静止水面上的“两人互换”：船相对质心系向船头移动 (60 − 40)×5/300 = 1/3 m（与前面“两人互换”的题相同）。<br>船对岸位移 = 6 + 1/3 ≈ <b>6.33 m</b>。<span class="muted">（质心系的好处：先“匀速”，再“人船”，两件事分开算。）</span>'
+      }
+    },
+    {
+      lv: 'hard', type: 'num', unit: 'm', ans: 360, fig: 'shell37', q: '质量 2 kg 的炮弹从地面以 v₀ = 50 m/s 斜向上发射，与水平方向成 37°（sin37° = 0.6，cos37° = 0.8，g = 10 m/s²，不计空气阻力）。炮弹在最高点爆炸成质量相等的两块，其中一块爆炸后速度为零（竖直自由下落），另一块沿水平方向飞出，两块同时落地。求另一块落地点到发射点的水平距离。（单位：m）',
+      sol: {
+        mom: '最高点水平速度 v<sub>x</sub> = 50×0.8 = 40 m/s，上升时间 t = 50×0.6/10 = 3 s，最高点离发射点水平距离 40×3 = 120 m，下落时间也是 3 s。<br>爆炸水平动量守恒：2×40 = 1×0 + 1×v₂ ⟹ v₂ = 80 m/s。<br>另一块落点：120 + 80×3 = <b>360 m</b>。',
+        com: '爆炸不改变质心运动。假如不爆炸，炮弹射程 R = 2×120 = 240 m；两块同时落地时，质心恰在 240 m。<br>1 kg 的一块落在 120 m 处（自由下落，水平位置不变）：1×120 + 1×x₂ = 2×240 ⟹ x₂ = <b>360 m</b>。<br>全程不用算爆炸后的速度。'
+      }
     }
   ];
 
-  let score = 0, done = 0;
-  const state = Q.map(() => null);
+  /* ---- 题库抽题：每次刷新抽「没做过」的题，做完的不再出现 ---- */
+  POOL.forEach((q, n) => { q.id = n; });
+  const FIG_OF = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9 };   // 第一组题的配图编号（按题库序号）
+  POOL.forEach(q => { if (q.fig == null && FIG_OF[q.id] != null) q.fig = FIG_OF[q.id]; });
+  const NEED = { easy: 4, mid: 4, hard: 2 };
+  const KEY = 'com_quiz_done_v1';
+  let doneSet = new Set();
+  try { doneSet = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* 无存储时每次都是新题 */ }
+  const saveDone = () => { try { localStorage.setItem(KEY, JSON.stringify([...doneSet])); } catch (e) { /* ignore */ } };
+  const shuffle = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; };
+  let Q = [], state = [];
   const head = U.h('div', { class: 'quizbar' });
   head.innerHTML = '<span class="score" id="qzScore"></span>';
   host.appendChild(head);
-  U.btn(head, '重新作答', () => { state.fill(null); build(); }, 'ghost');
+  U.btn(head, '换一组新题', () => draw(), 'ghost');
+  U.btn(head, '清除做题记录', () => { doneSet.clear(); saveDone(); draw(); }, 'ghost');
   const list = U.h('div'); host.appendChild(list);
 
+  function draw() {
+    Q = [];
+    ['easy', 'mid', 'hard'].forEach(lv => {
+      const avail = POOL.filter(q => q.lv === lv && !doneSet.has(q.id));
+      Q.push(...shuffle(avail).slice(0, NEED[lv]));
+    });
+    state = Q.map(() => null);
+    build();
+  }
   function updScore() {
+    const total = Q.reduce((s, q) => s + LV[q.lv][1], 0);
     const pts = Q.reduce((s, q, i) => s + (state[i] && state[i].ok ? LV[q.lv][1] : 0), 0);
     const n = state.filter(Boolean).length;
-    U.$('#qzScore').innerHTML = `共 10 题（简单 4 · 中档 4 · 难 2），已答 ${n} 题，得分 <b>${pts}</b>/100（简单 8 分、中档 12 分、难 10 分）`;
+    const cnt = lv => Q.filter(q => q.lv === lv).length;
+    U.$('#qzScore').innerHTML = Q.length
+      ? `本组 ${Q.length} 题（简单 ${cnt('easy')} · 中档 ${cnt('mid')} · 难 ${cnt('hard')}），已答 ${n} 题，得分 <b>${pts}</b>/${total}　｜　题库进度：已做完 ${doneSet.size}/${POOL.length}（刷新页面会换成没做过的题）`
+      : `题库进度：已做完 ${doneSet.size}/${POOL.length}`;
   }
   function build() {
     list.innerHTML = '';
+    if (!Q.length) list.innerHTML = '<div class="q"><b>🎉 题库里的题已经全部做完了！</b><br>点上方“清除做题记录”可以重新开始。</div>';
     Q.forEach((q, i) => {
       const card = U.h('div', { class: 'q' });
       card.innerHTML = `<div class="qh"><span class="qn">${i + 1}.</span><span class="lv ${q.lv}">${LV[q.lv][0]}</span><span class="qt">${q.q}</span></div>`;
-      if (window.QFIG && QFIG[i]) { const fg = U.h('div', { class: 'qfig' }); fg.innerHTML = QFIG[i](); card.appendChild(fg); }
+      if (window.QFIG && q.fig != null && QFIG[q.fig]) { const fg = U.h('div', { class: 'qfig' }); fg.innerHTML = QFIG[q.fig](); card.appendChild(fg); }
       const body = U.h('div', { class: 'qbody' }); card.appendChild(body);
       const fb = U.h('div', { class: 'fb' }); card.appendChild(fb);
       const show = (ok, extra) => {
+        doneSet.add(q.id); saveDone();
         fb.classList.add('show');
         let h = `<div class="res ${ok ? 'ok' : 'no'}">${ok ? '✔ 回答正确' : '✘ 回答错误'}${extra || ''}</div>`;
         if (q.type === 'mc') h += `<p>${q.exp}</p>`;
@@ -1731,7 +1925,8 @@ h5 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
     });
     updScore();
   }
-  build();
+  window.QUIZ_POOL = POOL;
+  draw();
 })();
 
 </script>
